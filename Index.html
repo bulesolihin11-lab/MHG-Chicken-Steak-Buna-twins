@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>POS Kasir - MHG & King's Chicken Steak Buna Twins</title>
+  <meta name="theme-color" content="#7f0000" />
+  <style>
+    :root {
+      --merah-gelap: #7f0000;
+      --merah-utama: #b71c1c;
+      --kuning-emas: #ffc107;
+      --kuning-terang: #fff8e1;
+      --teks-gelap: #212121;
+      --putih: #ffffff;
+      --abu: #f4f4f4;
+      --hijau: #2e7d32;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--abu); color: var(--teks-gelap); padding-bottom: 80px; }
+
+    /* HEADER & LOGO TOKO */
+    header {
+      background: linear-gradient(135deg, var(--merah-gelap), var(--merah-utama));
+      color: var(--putih);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--kuning-emas);
+      background: var(--putih);
+      flex-shrink: 0;
+    }
+    header h1 { margin: 0; font-size: 14px; font-weight: 800; color: var(--kuning-emas); line-height: 1.2; }
+    header small { font-size: 11px; color: #ffebee; display: block; margin-top: 2px; }
+    select.role-select {
+      background: var(--kuning-emas);
+      color: var(--teks-gelap);
+      border: none;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* NAVIGASI TAB MODUL */
+    .nav-tabs {
+      display: flex;
+      background: var(--putih);
+      overflow-x: auto;
+      border-bottom: 2px solid #ddd;
+    }
+    .nav-tabs button {
+      flex: 1;
+      padding: 12px 10px;
+      border: none;
+      background: none;
+      font-weight: bold;
+      font-size: 12px;
+      color: #666;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .nav-tabs button.active {
+      color: var(--merah-utama);
+      border-bottom: 3px solid var(--merah-utama);
+      background: var(--kuning-terang);
+    }
+
+    /* KONTEN HALAMAN */
+    .page { display: none; padding: 14px; }
+    .page.active { display: block; }
+
+    /* ORDER TYPE & CHANNEL */
+    .channel-bar { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .channel-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--merah-utama);
+      background: var(--putih);
+      color: var(--merah-utama);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    .channel-btn.active { background: var(--merah-utama); color: var(--putih); }
+
+    /* GRID MENU */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .menu-card {
+      background: var(--putih);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      border-left: 4px solid var(--kuning-emas);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .menu-card:active { transform: scale(0.97); }
+    .menu-card h4 { margin: 0 0 4px; font-size: 14px; }
+    .menu-card .varian { font-size: 11px; color: #666; margin-bottom: 6px; }
+    .menu-card .harga { font-weight: 800; color: var(--merah-utama); font-size: 14px; }
+
+    /* KERANJANG KASIR */
+    .cart-box {
+      background: var(--putih);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed #ddd;
+      font-size: 13px;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 800;
+      margin: 12px 0;
+      color: var(--merah-gelap);
+    }
+    .action-row { display: flex; gap: 8px; }
+    .btn-primary {
+      background: var(--hijau);
+      color: var(--putih);
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-secondary {
+      background: #e0e0e0;
+      color: var(--teks-gelap);
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* KDS GRILL & STOK & DASHBOARD */
+    .card-box {
+      background: var(--putih);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .badge {
+      background: var(--kuning-emas);
+      color: var(--teks-gelap);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card {
+      background: var(--merah-gelap);
+      color: var(--putih);
+      padding: 14px;
+      border-radius: 10px;
+    }
+    .stat-card span { font-size: 11px; color: var(--kuning-emas); }
+    .stat-card h2 { margin: 4px 0 0; font-size: 18px; }
+
+    /* MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75);
+      z-index: 999;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: var(--putih);
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 450px;
+      margin: 20px auto;
+    }
+    .modal-content input, .modal-content select {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-box">
+    <img src="1796833454104.jpg" alt="Logo Buna Twins" class="brand-logo" />
+    <div>
+      <h1>MHG & KING'S CHICKEN STEAK</h1>
+      <small>Buna Twins • POS & ERP</small>
+    </div>
+  </div>
+  <select id="userRole" class="role-select" onchange="gantiRole()">
+    <option value="Owner">Owner</option>
+    <option value="Kasir" selected>Kasir</option>
+    <option value="Grill">Grill</option>
+  </select>
+</header>
+
+<div class="nav-tabs">
+  <button class="active" onclick="bukaTab('pos', this)">1. POS KASIR</button>
+  <button onclick="bukaTab('kds', this)">2. LAYAR GRILL (KDS)</button>
+  <button onclick="bukaTab('stok', this)">3. STOK & BOM</button>
+  <button onclick="bukaTab('owner', this)">4. OWNER & SOP</button>
+</div>
+
+<!-- HALAMAN 1: POS KASIR -->
+<div id="tab-pos" class="page active">
+  <div class="channel-bar">
+    <button class="channel-btn active" onclick="pilihChannel(this, 'Dine-In')">Dine-In</button>
+    <button class="channel-btn" onclick="pilihChannel(this, 'Takeaway')">Takeaway</button>
+    <button class="channel-btn" onclick="pilihChannel(this, 'GrabFood')">GrabFood</button>
+    <button class="channel-btn" onclick="pilihChannel(this, 'GoFood')">GoFood</button>
+    <button class="channel-btn" onclick="pilihChannel(this, 'ShopeeFood')">ShopeeFood</button>
+  </div>
+
+  <div class="menu-grid" id="daftarMenu"></div>
+
+  <div class="cart-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong>Pesanan (<span id="labelChannel">Dine-In</span>)</strong>
+      <button onclick="hapusKeranjang()" style="background:none; border:none; color:red; font-size:12px;">Reset</button>
+    </div>
+    <div id="listKeranjang"><small style="color:#888;">Belum ada menu dipilih...</small></div>
+    <div class="cart-total">
+      <span>TOTAL</span>
+      <span id="totalHarga">Rp 0</span>
+    </div>
+    <div class="action-row">
+      <button class="btn-secondary" style="flex:1;" onclick="bukaTutupKasir()">Tutup Kasir</button>
+      <button class="btn-primary" style="flex:2;" onclick="prosesBayar()">BAYAR & GRILL</button>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN 2: LAYAR GRILL / DAPUR (KDS) -->
+<div id="tab-kds" class="page">
+  <h3 style="margin-top:0;">Antrian Dapur & Grill</h3>
+  <div id="listKDS"><p style="color:#777;">Belum ada pesanan masuk ke grill.</p></div>
+</div>
+
+<!-- HALAMAN 3: INVENTORY & BOM REAL-TIME -->
+<div id="tab-stok" class="page">
+  <h3 style="margin-top:0;">Stok Bahan Baku (Real-Time BOM)</h3>
+  <div class="card-box" id="listStok"></div>
+  <button class="btn-primary" style="width:100%;" onclick="restockOtomatis()">+ Buat PO Restock Otomatis</button>
+</div>
+
+<!-- HALAMAN 4: DASHBOARD OWNER & SOP -->
+<div id="tab-owner" class="page">
+  <h3 style="margin-top:0;">Dashboard Owner (Super App)</h3>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span>OMSET HARI INI</span>
+      <h2 id="statOmset">Rp 0</h2>
+    </div>
+    <div class="stat-card">
+      <span>TOTAL TRANSAKSI</span>
+      <h2 id="statTrx">0 Order</h2>
+    </div>
+  </div>
+
+  <div class="card-box" style="margin-top:14px;">
+    <strong>SOP Harian Buna Twins</strong>
+    <div style="font-size:13px; margin-top:8px; line-height:1.8;">
+      <label><input type="checkbox"> Cek suhu kulkas & kebersihan grill</label><br>
+      <label><input type="checkbox"> Test rasa saus (Blackpepper, BBQ, Mentai)</label><br>
+      <label><input type="checkbox"> Rekon QRIS + Cash + Grab/Go/Shopee klop</label><br>
+      <label><input type="checkbox"> Kunci laci kasir sebelum pulang</label>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PILIH SAUS -->
+<div id="modalSaus" class="modal-bg">
+  <div class="modal-content">
+    <h3 id="judulMenuModal" style="margin-top:0;">Pilih Saus Steak</h3>
+      <label>Pilih Varian Saus:</label>
+    <select id="pilihSausSelect">
+      <option value="Blackpepper">Saus Blackpepper</option>
+      <option value="BBQ">Saus BBQ</option>
+      <option value="Mentai">Saus Mentai (+Rp 3.000)</option>
+    </select>
+    <div class="action-row">
+      <button class="btn-secondary" style="flex:1;" onclick="tutupModalSaus()">Batal</button>
+      <button class="btn-primary" style="flex:2;" onclick="tambahKeKeranjang()">Tambah Pesanan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TUTUP KASIR HARIAN -->
+<div id="modalTutupKasir" class="modal-bg">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:var(--merah-utama);">SOP TUTUP KASIR HARIAN</h3>
+    <label>Total Cash Fisik (Rp):</label>
+    <input type="number" id="inputCash" placeholder="0">
+    <label>Total QRIS & Transfer (Rp):</label>
+    <input type="number" id="inputQris" placeholder="0">
+    <label>Total Grab / GoFood / Shopee (Rp):</label>
+    <input type="number" id="inputOnline" placeholder="0">
+    <div id="infoStokKritis" style="background:#fff3cd; padding:10px; border-radius:6px; font-size:12px; margin-bottom:12px;"></div>
+    <div class="action-row">
+      <button class="btn-secondary" style="flex:1;" onclick="document.getElementById('modalTutupKasir').style.display='none'">Batal</button>
+      <button class="btn-primary" style="flex:2;" onclick="konfirmasiTutupKasir()">REKON & KUNCI LACI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const daftarMenu = [
+    { id: 1, nama: "Chicken Steak Crispy", varian: "Original Crispy", harga: 22000 },
+    { id: 2, nama: "Chicken Steak Grilled", varian: "Healthy Grilled", harga: 24000 },
+    { id: 3, nama: "Double Crispy Steak", varian: "2x Ayam Crispy", harga: 35000 },
+    { id: 4, nama: "Paket Twins Hemat", varian: "2 Steak + 2 Es Teh", harga: 45000 },
+    { id: 5, nama: "French Fries", varian: "Kentang Goreng", harga: 12000 },
+    { id: 6, nama: "Es Teh Jumbo", varian: "Minuman", harga: 5000 }
+  ];
+
+  let stokBahan = {
+    ayam: 50,
+    sausBlackpepper: 30,
+    sausBBQ: 30,
+    sausMentai: 25,
+    kentang: 40
+  };
+
+  let keranjang = [];
+  let channelAktif = "Dine-In";
+  let menuTerpilih = null;
+  let totalOmset = 0;
+  let totalTransaksiCount = 0;
+  let antrianKDS = [];
+
+  function renderMenu() {
+    const container = document.getElementById("daftarMenu");
+    container.innerHTML = daftarMenu.map(m => `
+      <div class="menu-card" onclick="pilihMenu(${m.id})">
+        <h4>${m.nama}</h4>
+        <div class="varian">${m.varian}</div>
+        <div class="harga">Rp ${m.harga.toLocaleString('id-ID')}</div>
+      </div>
+    `).join("");
+  }
+
+  function pilihChannel(btn, channel) {
+    document.querySelectorAll(".channel-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    channelAktif = channel;
+    document.getElementById("labelChannel").innerText = channel;
+  }
+
+  function pilihMenu(id) {
+    menuTerpilih = daftarMenu.find(m => m.id === id);
+    if (id <= 4) {
+      document.getElementById("judulMenuModal").innerText = menuTerpilih.nama;
+      document.getElementById("modalSaus").style.display = "block";
+    } else {
+      keranjang.push({ ...menuTerpilih, saus: "-", qty: 1 });
+      renderKeranjang();
+    }
+  }
+
+  function tutupModalSaus() {
+    document.getElementById("modalSaus").style.display = "none";
+  }
+
+  function tambahKeKeranjang() {
+    const saus = document.getElementById("pilihSausSelect").value;
+    const tambahanHarga = saus === "Mentai" ? 3000 : 0;
+    keranjang.push({
+      id: menuTerpilih.id,
+      nama: menuTerpilih.nama,
+      harga: menuTerpilih.harga + tambahanHarga,
+      saus: saus,
+      qty: 1
+    });
+    tutupModalSaus();
+    renderKeranjang();
+  }
+
+  function renderKeranjang() {
+    const list = document.getElementById("listKeranjang");
+    if (keranjang.length === 0) {
+      list.innerHTML = '<small style="color:#888;">Belum ada menu dipilih...</small>';
+      document.getElementById("totalHarga").innerText = "Rp 0";
+      return;
+    }
+    let total = 0;
+    list.innerHTML = keranjang.map((item, index) => {
+      total += item.harga;
+      return `
+        <div class="cart-item">
+          <div>
+            <strong>${item.nama}</strong><br>
+            <small style="color:#666;">Saus: ${item.saus}</small>
+          </div>
+          <div>
+            <span>Rp ${item.harga.toLocaleString('id-ID')}</span>
+            <button onclick="hapusItem(${index})" style="margin-left:6px; color:red; border:none; background:none;">✕</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    document.getElementById("totalHarga").innerText = "Rp " + total.toLocaleString('id-ID');
+  }
+
+  function hapusItem(index) {
+    keranjang.splice(index, 1);
+    renderKeranjang();
+  }
+
+  function hapusKeranjang() {
+    keranjang = [];
+    renderKeranjang();
+  }
+
+  function prosesBayar() {
+    if (keranjang.length === 0) {
+      alert("Pilih menu terlebih dahulu!");
+      return;
+    }
+
+    let totalBayar = 0;
+    keranjang.forEach(item => {
+      totalBayar += item.harga;
+      if (item.id <= 4) {
+        let porsiAyam = (item.id === 3 || item.id === 4) ? 2 : 1;
+        stokBahan.ayam -= porsiAyam;
+        if (item.saus === "Blackpepper") stokBahan.sausBlackpepper -= 1;
+        if (item.saus === "BBQ") stokBahan.sausBBQ -= 1;
+        if (item.saus === "Mentai") stokBahan.sausMentai -= 1;
+      }
+      if (item.id === 5) stokBahan.kentang -= 1;
+    });
+
+    totalOmset += totalBayar;
+    totalTransaksiCount += 1;
+
+    antrianKDS.unshift({
+      id: "ORD-" + Math.floor(100 + Math.random() * 900),
+      channel: channelAktif,
+      waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      items: [...keranjang],
+      selesai: false
+    });
+
+    alert(
+      "✅ PEMBAYARAN BERHASIL!\n" +
+      "Channel: " + channelAktif + "\n" +
+      "Total: Rp " + totalBayar.toLocaleString('id-ID') + "\n" +
+      "Pesanan otomatis masuk layar Grill/Dapur."
+    );
+
+    if (stokBahan.ayam <= 10) {
+      alert("⚠️ ALERT STOK: Sisa ayam tinggal " + stokBahan.ayam + " porsi!");
+    }
+
+    keranjang = [];
+    renderKeranjang();
+    renderKDS();
+    renderStok();
+    updateDashboardOwner();
+  }
+
+  function renderKDS() {
+    const container = document.getElementById("listKDS");
+    if (antrianKDS.length === 0) return;
+    container.innerHTML = antrianKDS.map((ord, idx) => `
+      <div class="card-box" style="border-left: 5px solid ${ord.selesai ? '#2e7d32' : '#ff9800'};">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>${ord.id} (${ord.channel})</strong>
+          <span class="badge">${ord.waktu}</span>
+        </div>
+        <ul style="padding-left:18px; margin:8px 0; font-size:13px;">
+          ${ord.items.map(i => `<li>${i.nama} - <b>${i.saus}</b></li>`).join("")}
+        </ul>
+        <button class="btn-primary" style="padding:8px 12px; font-size:12px; width:100%;" onclick="selesaiGrill(${idx})">
+          ${ord.selesai ? "✅ SUDAH DISAJIKAN" : "Tandai Selesai Grill"}
+        </button>
+      </div>
+    `).join("");
+  }
+
+  function selesaiGrill(idx) {
+    antrianKDS[idx].selesai = true;
+    renderKDS();
+  }
+
+  function renderStok() {
+    document.getElementById("listStok").innerHTML = `
+      <div>🍗 Ayam Potong Steak: <b>${stokBahan.ayam} porsi</b></div><hr>
+      <div>🥫 Saus Blackpepper: <b>${stokBahan.sausBlackpepper} porsi</b></div><hr>
+      <div>🥫 Saus BBQ: <b>${stokBahan.sausBBQ} porsi</b></div><hr>
+      <div>🥫 Saus Mentai: <b>${stokBahan.sausMentai} porsi</b></div><hr>
+      <div>🍟 Kentang Fries: <b>${stokBahan.kentang} porsi</b></div>
+    `;
+  }
+
+  function restockOtomatis() {
+    stokBahan.ayam += 50;
+    stokBahan.sausBlackpepper += 30;
+    stokBahan.sausBBQ += 30;
+    stokBahan.sausMentai += 30;
+    stokBahan.kentang += 40;
+    renderStok();
+    alert("✅ PO Otomatis dikirim ke supplier! Stok bahan baku berhasil ditambahkan.");
+  }
+
+  function updateDashboardOwner() {
+    document.getElementById("statOmset").innerText = "Rp " + totalOmset.toLocaleString('id-ID');
+    document.getElementById("statTrx").innerText = totalTransaksiCount + " Order";
+  }
+
+  function bukaTab(tabName, btn) {
+    const role = document.getElementById("userRole").value;
+    if (role === "Kasir" && tabName === "owner") {
+      alert("⛔ AKSES DITOLAK: Kasir tidak diizinkan melihat Dashboard Laba Rugi Owner!");
+      return;
+    }
+    if (role === "Grill" && (tabName === "owner" || tabName === "pos")) {
+      alert("⛔ AKSES DITOLAK: Tim Grill/Dapur hanya dapat mengakses Layar Grill (KDS) dan Stok!");
+      return;
+    }
+
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-tabs button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function gantiRole() {
+    const role = document.getElementById("userRole").value;
+    alert("Hak akses diubah ke: " + role);
+  }
+
+  function bukaTutupKasir() {
+    document.getElementById("modalTutupKasir").style.display = "block";
+    document.getElementById("infoStokKritis").innerHTML =
+      `<b>Stok Akhir Shift:</b> Ayam (${stokBahan.ayam}), Blackpepper (${stokBahan.sausBlackpepper}), BBQ (${stokBahan.sausBBQ}), Mentai (${stokBahan.sausMentai})`;
+  }
+
+  function konfirmasiTutupKasir() {
+    const cash = Number(document.getElementById("inputCash").value) || 0;
+    const qris = Number(document.getElementById("inputQris").value) || 0;
+    const online = Number(document.getElementById("inputOnline").value) || 0;
+    const totalSetoran = cash + qris + online;
+    const selisih = totalSetoran - totalOmset;
+
+    alert(
+      "📊 LAPORAN TUTUP KASIR BUNA TWINS\n" +
+      "Omset Sistem: Rp " + totalOmset.toLocaleString('id-ID') + "\n" +
+      "Total Setoran: Rp " + totalSetoran.toLocaleString('id-ID') + "\n" +
+        "Selisih: Rp " + selisih.toLocaleString('id-ID') + "\n\n" +
+      (selisih === 0 ? "✅ KLOP! Silakan kunci laci kasir." : "⚠️ ADA SELISIH! Periksa ulang struk & CCTV.")
+    );
+    document.getElementById("modalTutupKasir").style.display = "none";
+  }
+
+  renderMenu();
+  renderStok();
+</script>
+</body>
+</html>
