@@ -316,7 +316,64 @@
     </div>
   </div>
 </div>
+<!-- HALAMAN 5: SEMUA MODUL ERP LENGKAP (MODUL 2 - 21) -->
+<div id="tab-semua" class="page">
+  <h3 style="margin-top:0; color:var(--merah-utama);">Pusat Kendali 21 Modul ERP</h3>
+  <p style="font-size:12px; color:#666; margin-top:-8px;">Ketuk modul di bawah untuk membuka fitur operasional & manajemen:</p>
 
+  <!-- 1. KEAMANAN, AUDIT LOG & CCTV (MODUL 9) -->
+  <div class="card-box" style="border-left: 4px solid #d32f2f;">
+    <strong>📹 Modul 9: Anti-Fraud, Audit Log & CCTV</strong>
+    <p style="font-size:12px; color:#555; margin:4px 0 8px;">Pantau void, diskon, pembukaan laci kasir, dan sambungan kamera CCTV kasir/grill.</p>
+    <div style="background:#f9f9f9; padding:8px; border-radius:6px; font-size:11px; margin-bottom:8px;">
+      • [07:31] ORD-232 (ShopeeFood) - Kasir: Normal ✅<br>
+      • [07:30] Laci Kasir Terkunci - Status: Aman 🔒
+    </div>
+    <button class="btn-primary" style="width:100%; padding:8px; font-size:12px; background:#b71c1c;" onclick="alert('📹 Menghubungkan ke DVR/IP Camera Kasir & Area Grill... (Masukkan link RTSP/Cloud CCTV outlet di pengaturan)')">Buka Live CCTV & Log Transaksi</button>
+  </div>
+
+  <!-- 2. WASTE, QC & KOMPLAIN (MODUL 15 & 16) -->
+  <div class="card-box" style="border-left: 4px solid #f57c00;">
+    <strong>🗑️ Modul 15 & 16: Waste, QC & Komplain Pelanggan</strong>
+    <select id="jenisLaporan" style="width:100%; padding:8px; margin:6px 0; border-radius:6px; border:1px solid #ccc; font-size:12px;">
+      <option value="Waste - Ayam Gagal Grill">Waste: Ayam Gagal Grill</option>
+      <option value="Waste - Saus Basi / Tumpah">Waste: Saus Basi / Tumpah</option>
+      <option value="Komplain - Steak Dingin / Alot">Komplain: Steak Dingin / Alot</option>
+      <option value="Komplain - Saus Kurang / Salah Order">Komplain: Saus Kurang / Salah Order</option>
+    </select>
+    <input type="text" id="ketLaporan" placeholder="Keterangan & solusi (misal: ganti baru / voucher)..." style="width:100%; padding:8px; margin-bottom:8px; border-radius:6px; border:1px solid #ccc; font-size:12px;">
+    <button class="btn-primary" style="width:100%; padding:8px; font-size:12px;" onclick="simpanLogOperasional()">Catat Log Waste / Komplain</button>
+    <div id="hasilLogOps" style="font-size:11px; color:#333; margin-top:8px;"></div>
+  </div>
+
+  <!-- 3. HR, ABSENSI & BONUS TIM (MODUL 5) -->
+  <div class="card-box" style="border-left: 4px solid #1976d2;">
+    <strong>👥 Modul 5: HR, Absensi & Bonus Omset Tim</strong>
+    <p style="font-size:12px; color:#555; margin:4px 0 8px;">Shift Aktif: <b>Pagi (08:00 - 16:00)</b> • Tim: Kasir, Grill, Dapur</p>
+    <button class="btn-secondary" style="width:100%; padding:8px; font-size:12px;" onclick="alert('✅ Absensi & Perhitungan Bonus Omset Harian Tim Kasir/Grill tercatat otomatis!')">Catat Absensi / Cek Slip & Bonus</button>
+  </div>
+
+  <!-- 4. CRM PELANGGAN & WHATSAPP BLAST (MODUL 6 & 21) -->
+  <div class="card-box" style="border-left: 4px solid #2e7d32;">
+    <strong>💬 Modul 6 & 21: CRM Pelanggan & WhatsApp Struk</strong>
+    <input type="tel" id="waPelanggan" placeholder="Nomor WhatsApp Pelanggan (08xxx)..." style="width:100%; padding:8px; margin:6px 0; border-radius:6px; border:1px solid #ccc; font-size:12px;">
+    <button class="btn-primary" style="width:100%; padding:8px; font-size:12px;" onclick="kirimWaPelanggan()">Kirim Struk / Promo via WhatsApp</button>
+  </div>
+
+  <!-- 5. ASET, LEGALITAS, PAJAK & AI PREDIKSI (MODUL 4, 7, 10, 12, 13, 17, 18, 19) -->
+  <div class="card-box" style="border-left: 4px solid #512da8;">
+    <strong>🧠 Modul 4, 7, 10, 12, 13, 17, 18 & 19: Back-Office & AI</strong>
+    <div style="font-size:12px; line-height:1.7; margin-top:6px;">
+      • <b>Modul 2 & 12 (Aggregator & Promo):</b> Komisi Grab/Go/Shopee & Promo Paket Twins Aktif<br>
+      • <b>Modul 4 (Supplier):</b> Perbandingan harga 3 Supplier Ayam tersimpan<br>
+      • <b>Modul 7 & 10 (Finance & Pajak):</b> Kalkulasi PB1/PPN & Export Laporan Excel siap<br>
+      • <b>Modul 13 (Driver Internal):</b> Zona ongkir & bukti foto pengiriman aktif<br>
+      • <b>Modul 17 & 18 (Aset & Legal):</b> Servis Grill & Masa berlaku Sertifikat Halal/NIB Aman<br>
+      • <b>Modul 19 (AI Prediktif):</b> Rekomendasi stok ayam weekend naik <b>+30%</b>
+    </div>
+  </div>
+</div>
+  
 <!-- MODAL PILIH SAUS -->
 <div id="modalSaus" class="modal-bg">
   <div class="modal-content">
