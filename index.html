@@ -246,6 +246,8 @@
   <button onclick="bukaTab('kds', this)">2. LAYAR GRILL (KDS)</button>
   <button onclick="bukaTab('stok', this)">3. STOK & BOM</button>
   <button onclick="bukaTab('owner', this)">4. OWNER & SOP</button>
+  <button onclick="bukaTab('semua', this)">5. SEMUA MODUL (21)</button>
+  
 </div>
 
 <!-- HALAMAN 1: POS KASIR -->
@@ -599,7 +601,22 @@
     );
     document.getElementById("modalTutupKasir").style.display = "none";
   }
+  function simpanLogOperasional() {
+    const jenis = document.getElementById("jenisLaporan").value;
+    const ket = document.getElementById("ketLaporan").value || "Ditindaklanjuti Supervisor";
+    document.getElementById("hasilLogOps").innerHTML += `• <b>${jenis}</b>: ${ket}<br>`;
+    document.getElementById("ketLaporan").value = "";
+    alert("✅ Laporan tersimpan ke Audit Log Owner!");
+  }
 
+  function kirimWaPelanggan() {
+    const no = document.getElementById("waPelanggan").value.replace(/^0/, "62");
+    if (!no) { alert("Masukkan nomor WhatsApp pelanggan!"); return; }
+    const pesan = encodeURIComponent("Terima kasih telah memesan di MHG & King's Chicken Steak Buna Twins! Nikmati promo spesial kunjungan berikutnya.");
+    window.open("https://wa.me" + no + "?text=" + pesan, "_blank");
+    
+    }
+  
   renderMenu();
   renderStok();
 </script>
