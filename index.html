@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MHG &amp; King's Chicken Steak - Buna Twins POS &amp; ERP</title>
+  <title>MHG &amp; King's Chicken Steak - Buna Twins POS &amp; ERP (21 Modul)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -22,7 +22,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
     }
     .brand-wrap {
@@ -41,7 +41,7 @@
       flex-shrink: 0;
     }
     .brand-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       line-height: 1.2;
     }
@@ -55,25 +55,28 @@
       color: #1a1a1a;
       border: none;
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 7px 9px;
       font-weight: 700;
       font-size: 12px;
+      width: auto;
+      margin: 0;
     }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       margin-bottom: 12px;
     }
     .tab-btn {
       background: #fff;
       color: #333;
       border: 1px solid #ddd;
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 12px;
+      border-radius: 9px;
+      padding: 8px 4px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
     }
     .tab-btn.active {
       background: #b71c1c;
@@ -90,11 +93,15 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
       border-left: 5px solid #b71c1c;
     }
+    .card.kds { border-left-color: #ef6c00; }
+    .card.stok { border-left-color: #00838f; }
+    .card.hr { border-left-color: #1565c0; }
     .card.wa { border-left-color: #2e7d32; }
     .card.bo { border-left-color: #4a148c; }
+    .card.owner { border-left-color: #212121; }
     .card h3 {
       margin: 0 0 10px 0;
-      font-size: 15px;
+      font-size: 14.5px;
     }
     label {
       display: block;
@@ -105,7 +112,7 @@
     }
     input, select, textarea {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       margin-bottom: 8px;
       border: 1px solid #ccc;
       border-radius: 8px;
@@ -118,7 +125,7 @@
       border-radius: 8px;
       padding: 10px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       color: #fff;
       background: #b71c1c;
@@ -127,14 +134,21 @@
     .btn.purple { background: #6a1b9a; }
     .btn.darkpurple { background: #4a148c; }
     .btn.blue { background: #0277bd; }
+    .btn.teal { background: #00838f; }
     .btn.orange { background: #e65100; }
     .btn.amber { background: #ff8f00; color: #111; }
+    .btn.dark { background: #263238; }
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    .menu-item, .stok-row {
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .row-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -149,10 +163,12 @@
       border: none;
       border-radius: 6px;
       padding: 6px 10px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
+    .mini-btn.green { background: #2e7d32; }
     .panel-box {
       padding: 12px;
       border-radius: 8px;
@@ -166,6 +182,24 @@
       color: #1a1a1a;
       line-height: 1.5;
     }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .kpi-box {
+      background: #f5f6fa;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .kpi-box b {
+      display: block;
+      font-size: 14px;
+      margin-top: 3px;
+      color: #b71c1c;
+    }
   </style>
 </head>
 <body>
@@ -174,10 +208,10 @@
       <img src="1796833454104.jpg" alt="Logo Buna Twins" class="brand-logo" onerror="this.style.display='none'">
       <div>
         <div class="brand-title">MHG &amp; KING'S CHICKEN STEAK</div>
-        <div class="brand-sub">Buna Twins &bull; POS &amp; ERP</div>
+        <div class="brand-sub">Buna Twins &bull; POS &amp; ERP (21 Modul)</div>
       </div>
     </div>
-    <select id="roleSelect" class="role-select">
+    <select id="roleSelect" class="role-select" onchange="gantiPeran()">
       <option value="Kasir">Kasir</option>
       <option value="Admin">Admin</option>
       <option value="Owner">Owner</option>
@@ -185,86 +219,160 @@
   </header>
 
   <nav class="tabs">
-    <button type="button" class="tab-btn active" onclick="pindahTab('kasir', this)">Kasir</button>
-    <button type="button" class="tab-btn" onclick="pindahTab('stok', this)">Stok &amp; Log</button>
-    <button type="button" class="tab-btn" onclick="pindahTab('modul', this)">Semua Modul</button>
+    <button type="button" class="tab-btn active" onclick="pindahTab('kasir', this)">1. Kasir</button>
+    <button type="button" class="tab-btn" onclick="pindahTab('kds', this)">2. KDS</button>
+    <button type="button" class="tab-btn" onclick="pindahTab('stok', this)">3. Stok</button>
+    <button type="button" class="tab-btn" onclick="pindahTab('hr', this)">4. HR/Log</button>
+    <button type="button" class="tab-btn" onclick="pindahTab('modul', this)">5. Semua</button>
   </nav>
 
-  <!-- TAB 1: KASIR -->
+  <!-- TAB 1: POS KASIR & TUTUP KASIR -->
   <section id="tab-kasir" class="tab-view active">
     <div class="card">
-      <h3>Menu Kasir Buna Twins</h3>
+      <h3>🧾 Modul 1 &amp; 2: POS Kasir &amp; Channel Order</h3>
+      <label for="channelOrder">Channel Pesanan</label>
+      <select id="channelOrder">
+        <option value="Dine-In">Dine-In (Makan di Tempat)</option>
+        <option value="Takeaway">Takeaway (Bungkus)</option>
+        <option value="GrabFood">GrabFood</option>
+        <option value="GoFood">GoFood</option>
+        <option value="ShopeeFood">ShopeeFood</option>
+      </select>
+      <label for="namaPemesan">Nama Pemesan / Nomor Meja</label>
+      <input id="namaPemesan" type="text" placeholder="Contoh: Meja 03 / Kak Budi">
       <div id="daftarMenu"></div>
       <div class="hasil" id="ringkasanKeranjang">Total Keranjang: Rp 0 (0 item)</div>
       <div class="grid-2" style="margin-top:8px;">
-        <button type="button" class="btn green" onclick="simpanTransaksiKasir()">Simpan Transaksi</button>
+        <button type="button" class="btn green" onclick="simpanTransaksiKasir()">Bayar &amp; Kirim ke Dapur</button>
         <button type="button" class="btn orange" onclick="resetKeranjang()">Reset</button>
       </div>
       <div class="hasil" id="infoOmzetSistem">Omzet Sistem Hari Ini: Rp 0</div>
     </div>
 
     <div class="card">
-      <h3>Tutup Kasir Harian</h3>
-      <label for="setorCash">Setoran Cash (Rp)</label>
+      <h3>🔒 Modul 8: Tutup Kasir &amp; Rekonsiliasi Setoran</h3>
+      <label for="setorCash">Setoran Cash Laci (Rp)</label>
       <input id="setorCash" type="number" value="0">
       <label for="setorQris">Setoran QRIS (Rp)</label>
       <input id="setorQris" type="number" value="0">
-      <label for="setorOnline">Setoran Online / Aggregator (Rp)</label>
+      <label for="setorOnline">Setoran Aggregator Online (Rp)</label>
       <input id="setorOnline" type="number" value="0">
-      <button type="button" class="btn" onclick="hitungTutupKasir()">Cek Selisih Tutup Kasir</button>
+      <button type="button" class="btn" onclick="hitungTutupKasir()">Hitung Selisih &amp; Kunci Kasir</button>
       <div class="hasil" id="hasilTutupKasir"></div>
     </div>
   </section>
 
-  <!-- TAB 2: STOK & LOG -->
+  <!-- TAB 2: KDS DAPUR -->
+  <section id="tab-kds" class="tab-view">
+    <div class="card kds">
+      <h3>🔥 Modul 3: Kitchen Display System (KDS Dapur)</h3>
+      <div id="daftarKds"></div>
+      <button type="button" class="btn orange" style="margin-top:8px;" onclick="bersihkanKdsSelesai()">Hapus Antrean Selesai</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: STOK BOM & SUPPLIER -->
   <section id="tab-stok" class="tab-view">
-    <div class="card">
-      <h3>Stok Bahan Baku</h3>
+    <div class="card stok">
+      <h3>📦 Modul 5: Stok Real-Time &amp; Auto-Potong BOM</h3>
       <div id="daftarStok"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" class="btn teal" onclick="tambahStokAyam()">+5 kg Stok Ayam</button>
+        <button type="button" class="btn dark" onclick="resetStokDefault()">Reset Stok Awal</button>
+      </div>
+    </div>
+
+    <div class="card stok">
+      <h3>🍗 Modul 4: Perbandingan Harga 3 Supplier Ayam</h3>
+      <label for="sup1">Supplier A (Rp / kg)</label>
+      <input id="sup1" type="number" value="34000">
+      <label for="sup2">Supplier B (Rp / kg)</label>
+      <input id="sup2" type="number" value="32500">
+      <label for="sup3">Supplier C (Rp / kg)</label>
+      <input id="sup3" type="number" value="33500">
+      <button type="button" class="btn teal" onclick="bandingkanSupplier()">Simpan &amp; Pilih Termurah</button>
+      <div class="hasil" id="hasilSupplier"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: HR ABSENSI, CCTV, WASTE & KOMPLAIN -->
+  <section id="tab-hr" class="tab-view">
+    <div class="card hr">
+      <h3>👷 Modul 14 &amp; 15: Absensi Shift, Slip &amp; Bonus</h3>
+      <label for="namaKaryawan">Nama Karyawan</label>
+      <input id="namaKaryawan" type="text" placeholder="Contoh: Rina (Kasir)">
+      <div class="grid-2">
+        <button type="button" class="btn blue" onclick="catatAbsen('Masuk')">Absen Masuk</button>
+        <button type="button" class="btn green" onclick="catatAbsen('Pulang')">Absen Pulang</button>
+      </div>
+      <div class="hasil" id="hasilAbsen"></div>
+      <hr style="border:none;border-top:1px solid #eee;margin:10px 0;">
+      <label for="gajiPokok">Gaji Pokok / Harian (Rp)</label>
+      <input id="gajiPokok" type="number" value="1500000">
+      <label for="bonusTarget">Bonus Target Penjualan (Rp)</label>
+      <input id="bonusTarget" type="number" value="250000">
+      <button type="button" class="btn blue" onclick="hitungSlipGaji()">Hitung Slip &amp; Bonus</button>
+      <div class="hasil" id="hasilSlipGaji"></div>
     </div>
 
     <div class="card">
-      <h3>Audit Log Operasional / Waste / Komplain</h3>
-      <label for="jenisLaporan">Jenis Laporan</label>
+      <h3>🛡️ Modul 11, 16 &amp; 20: CCTV Anti-Fraud, Waste &amp; Komplain</h3>
+      <label for="jenisLaporan">Kategori Audit</label>
       <select id="jenisLaporan">
-        <option value="Waste Bahan">Waste Bahan</option>
-        <option value="Komplain Pelanggan">Komplain Pelanggan</option>
-        <option value="Absensi & Shift">Absensi &amp; Shift</option>
-        <option value="CCTV / Anti-Fraud">CCTV / Anti-Fraud</option>
+        <option value="Modul 16: Waste / Bahan Rusak">Modul 16: Waste / Bahan Rusak</option>
+        <option value="Modul 16: Komplain Pelanggan">Modul 16: Komplain Pelanggan</option>
+        <option value="Modul 11 & 20: Cek CCTV / Selisih Void">Modul 11 &amp; 20: Cek CCTV / Selisih Void</option>
       </select>
-      <label for="ketLaporan">Keterangan</label>
-      <textarea id="ketLaporan" rows="2" placeholder="Tulis catatan singkat..."></textarea>
+      <label for="nilaiKerugian">Estimasi Nilai Kerugian / Void (Rp)</label>
+      <input id="nilaiKerugian" type="number" value="0">
+      <label for="ketLaporan">Keterangan Detail</label>
+      <textarea id="ketLaporan" rows="2" placeholder="Tulis kronologi atau nomor struk..."></textarea>
       <button type="button" class="btn" onclick="simpanLogOperasional()">Simpan ke Audit Log</button>
       <div class="hasil" id="hasilLogOps"></div>
     </div>
   </section>
 
-  <!-- TAB 3: SEMUA MODUL (CRM WA + BACK-OFFICE & AI) -->
+  <!-- TAB 5: SEMUA MODUL (OWNER, WA, BACK-OFFICE, ASET, LEGAL & AI) -->
   <section id="tab-modul" class="tab-view">
+    <div id="kartu-owner" class="card owner">
+      <h3>👑 Modul 9: Dashboard Ringkasan Owner</h3>
+      <div class="kpi-grid">
+        <div class="kpi-box">Omzet Hari Ini<b id="own-omzet">Rp 0</b></div>
+        <div class="kpi-box">Estimasi PB1<b id="own-pb1">Rp 0</b></div>
+        <div class="kpi-box">Total Waste/Void<b id="own-waste">Rp 0</b></div>
+        <div class="kpi-box">Order Selesai KDS<b id="own-order">0 order</b></div>
+      </div>
+      <button type="button" class="btn dark" onclick="segarkanDashboardOwner()">Segarkan Data Owner</button>
+    </div>
+
     <div class="card wa">
       <h3>💬 Modul 6 &amp; 21: CRM Pelanggan &amp; WhatsApp Struk</h3>
-      <input id="waPelanggan" type="tel" placeholder="Nomor WhatsApp Pelanggan (08xxx)...">
+      <label for="waPelanggan">Nomor WhatsApp Pelanggan (08xxx)</label>
+      <input id="waPelanggan" type="tel" placeholder="Contoh: 081234567890">
       <button type="button" class="btn green" onclick="kirimWaPelanggan()">Kirim Struk / Promo via WhatsApp</button>
       <div class="hasil" id="hasilWa"></div>
     </div>
 
     <div id="kartu-backoffice-ai" class="card bo">
-      <h3>🧠 Back-Office &amp; AI (Modul 2&amp;12, 7&amp;10, 13, 18&amp;19)</h3>
+      <h3>🧠 Back-Office, Aset &amp; AI (Modul 2&amp;12, 7&amp;10, 13, 17, 18&amp;19)</h3>
 
-      <div class="grid-2">
-        <button type="button" class="btn purple" onclick="bukaPanelBO('m212')" style="font-size:12px;">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn purple" onclick="bukaPanelBO('m212')" style="font-size:11.5px;">
           🏷️ 2 &amp; 12: Aggregator
         </button>
-        <button type="button" class="btn darkpurple" onclick="bukaPanelBO('m710')" style="font-size:12px;">
+        <button type="button" class="btn darkpurple" onclick="bukaPanelBO('m710')" style="font-size:11.5px;">
           📊 7 &amp; 10: Pajak &amp; CSV
         </button>
-        <button type="button" class="btn blue" onclick="bukaPanelBO('m13')" style="font-size:12px;">
+        <button type="button" class="btn blue" onclick="bukaPanelBO('m13')" style="font-size:11.5px;">
           🛵 13: Driver Internal
         </button>
-        <button type="button" class="btn orange" onclick="bukaPanelBO('m1819')" style="font-size:12px;">
-          🛡️ 18 &amp; 19: Legal &amp; AI
+        <button type="button" class="btn teal" onclick="bukaPanelBO('m17')" style="font-size:11.5px;">
+          🔧 17: Aset &amp; Grill
         </button>
       </div>
+      <button type="button" class="btn orange" onclick="bukaPanelBO('m1819')" style="font-size:12px;">
+        🛡️ 18 &amp; 19: Legal (Halal/NIB) &amp; Prediksi Stok AI
+      </button>
 
       <!-- MODUL 2 & 12 -->
       <div id="panel-m212" class="panel-box" style="display:block;background:#f8f5fc;">
@@ -318,6 +426,23 @@
         <div id="bo-drv-list" class="hasil"></div>
       </div>
 
+      <!-- MODUL 17 -->
+      <div id="panel-m17" class="panel-box" style="display:none;background:#e0f7fa;">
+        <div style="font-weight:700;margin-bottom:8px;color:#006064;">Modul 17: Aset &amp; Jadwal Servis Grill</div>
+        <label for="bo-aset-nama">Nama Peralatan</label>
+        <input id="bo-aset-nama" type="text" value="Grill Steak Utama">
+        <label for="bo-aset-tgl">Jadwal Servis Berikutnya</label>
+        <input id="bo-aset-tgl" type="date">
+        <label for="bo-aset-status">Kondisi Aset</label>
+        <select id="bo-aset-status">
+          <option value="Normal / Siap Pakai">Normal / Siap Pakai</option>
+          <option value="Perlu Kalibrasi / Bersihkan Burner">Perlu Kalibrasi / Bersihkan Burner</option>
+          <option value="Butuh Perbaikan Teknisi">Butuh Perbaikan Teknisi</option>
+        </select>
+        <button type="button" class="btn teal" onclick="simpanAsetBO()">Simpan Jadwal Servis</button>
+        <div id="bo-aset-hasil" class="hasil"></div>
+      </div>
+
       <!-- MODUL 18 & 19 -->
       <div id="panel-m1819" class="panel-box" style="display:none;background:#fff6ed;">
         <div style="font-weight:700;margin-bottom:8px;color:#e65100;">Modul 18: Masa Berlaku Legal (NIB &amp; Halal)</div>
@@ -343,22 +468,31 @@
 
   <script>
     const menuData = [
-      { id: 1, nama: "Chicken Steak Original", harga: 25000 },
-      { id: 2, nama: "Chicken Steak Double", harga: 38000 },
-      { id: 3, nama: "Paket Twins Hemat", harga: 55000 },
-      { id: 4, nama: "Es Teh Manis", harga: 6000 }
+      { id: 1, nama: "Chicken Steak Original", harga: 25000, bom: { ayam: 0.2, saus: 0.05, kentang: 0.1 } },
+      { id: 2, nama: "Chicken Steak Double", harga: 38000, bom: { ayam: 0.4, saus: 0.08, kentang: 0.15 } },
+      { id: 3, nama: "Paket Twins Hemat", harga: 55000, bom: { ayam: 0.45, saus: 0.1, kentang: 0.2 } },
+      { id: 4, nama: "Es Teh Manis", harga: 6000, bom: { ayam: 0, saus: 0, kentang: 0 } }
     ];
 
     const stokDefault = [
-      { nama: "Fillet Dada Ayam", jumlah: 20, satuan: "kg" },
-      { nama: "Saus Blackpepper", jumlah: 8, satuan: "liter" },
-      { nama: "Kentang Goreng", jumlah: 12, satuan: "kg" }
+      { key: "ayam", nama: "Fillet Dada Ayam", jumlah: 20, satuan: "kg" },
+      { key: "saus", nama: "Saus Blackpepper", jumlah: 8, satuan: "liter" },
+      { key: "kentang", nama: "Kentang Goreng", jumlah: 12, satuan: "kg" }
     ];
 
     let keranjang = [];
 
     function rupiahBO(n) {
       return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+    }
+
+    function gantiPeran() {
+      const role = document.getElementById("roleSelect").value;
+      if (role === "Owner") {
+        const btnSemua = document.querySelectorAll(".tab-btn")[4];
+        pindahTab("modul", btnSemua);
+        segarkanDashboardOwner();
+      }
     }
 
     function pindahTab(nama, btn) {
@@ -369,13 +503,14 @@
         el.classList.remove("active");
       });
       document.getElementById("tab-" + nama).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (nama === "modul") segarkanDashboardOwner();
     }
 
     function renderMenu() {
       const box = document.getElementById("daftarMenu");
       box.innerHTML = menuData.map(function (m) {
-        return '<div class="menu-item">' +
+        return '<div class="row-item">' +
           '<div><b>' + m.nama + '</b><br>' + rupiahBO(m.harga) + '</div>' +
           '<button type="button" class="mini-btn" onclick="tambahKeranjang(' + m.id + ')">+ Tambah</button>' +
           '</div>';
@@ -396,14 +531,82 @@
       document.getElementById("ringkasanKeranjang").innerText = "Total Keranjang: Rp 0 (0 item)";
     }
 
+    function ambilStok() {
+      return JSON.parse(localStorage.getItem("mhg_stok_bahan") || "null") || JSON.parse(JSON.stringify(stokDefault));
+    }
+
     function simpanTransaksiKasir() {
+      if (keranjang.length === 0) return;
       const total = keranjang.reduce(function (acc, cur) { return acc + cur.harga; }, 0);
+      const channel = document.getElementById("channelOrder").value;
+      const pemesan = document.getElementById("namaPemesan").value.trim() || "Pelanggan";
+
       const omzetLama = Number(localStorage.getItem("mhg_omzet_harian") || 0);
       const omzetBaru = omzetLama + total;
       localStorage.setItem("mhg_omzet_harian", String(omzetBaru));
       document.getElementById("infoOmzetSistem").innerText = "Omzet Sistem Hari Ini: " + rupiahBO(omzetBaru);
       document.getElementById("bo-omzet").value = omzetBaru;
+
+      const stok = ambilStok();
+      keranjang.forEach(function (item) {
+        stok.forEach(function (s) {
+          const pakai = (item.bom && item.bom[s.key]) ? item.bom[s.key] : 0;
+          s.jumlah = Math.max(0, Number((s.jumlah - pakai).toFixed(2)));
+        });
+      });
+      localStorage.setItem("mhg_stok_bahan", JSON.stringify(stok));
+      renderStok();
+
+      const kds = JSON.parse(localStorage.getItem("mhg_kds_orders") || "[]");
+      kds.push({
+        id: Date.now(),
+        pemesan: pemesan,
+        channel: channel,
+        items: keranjang.map(function (i) { return i.nama; }).join(", "),
+        total: total,
+        status: "Diproses",
+        waktu: new Date().toLocaleTimeString("id-ID")
+      });
+      localStorage.setItem("mhg_kds_orders", JSON.stringify(kds));
+      renderKds();
+
+      document.getElementById("namaPemesan").value = "";
       resetKeranjang();
+      segarkanDashboardOwner();
+    }
+
+    function renderKds() {
+      const kds = JSON.parse(localStorage.getItem("mhg_kds_orders") || "[]");
+      const box = document.getElementById("daftarKds");
+      if (kds.length === 0) {
+        box.innerHTML = '<div style="font-size:12.5px;color:#666;">Belum ada antrean pesanan dapur.</div>';
+        return;
+      }
+      box.innerHTML = kds.slice().reverse().map(function (o) {
+        const tombol = o.status === "Diproses"
+          ? '<button type="button" class="mini-btn green" onclick="selesaikanKds(' + o.id + ')">Selesai</button>'
+          : '<b style="color:#2e7d32;font-size:12px;">Selesai</b>';
+        return '<div class="row-item"><div><b>' + o.pemesan + ' (' + o.channel + ')</b><br>' +
+          o.items + ' • ' + o.waktu + '</div>' + tombol + '</div>';
+      }).join("");
+    }
+
+    function selesaikanKds(id) {
+      const kds = JSON.parse(localStorage.getItem("mhg_kds_orders") || "[]");
+      kds.forEach(function (o) {
+        if (o.id === id) o.status = "Selesai";
+      });
+      localStorage.setItem("mhg_kds_orders", JSON.stringify(kds));
+      renderKds();
+      segarkanDashboardOwner();
+    }
+
+    function bersihkanKdsSelesai() {
+      const kds = JSON.parse(localStorage.getItem("mhg_kds_orders") || "[]").filter(function (o) {
+        return o.status !== "Selesai";
+      });
+      localStorage.setItem("mhg_kds_orders", JSON.stringify(kds));
+      renderKds();
     }
 
     function hitungTutupKasir() {
@@ -419,22 +622,68 @@
     }
 
     function renderStok() {
-      const list = JSON.parse(localStorage.getItem("mhg_stok_bahan") || "null") || stokDefault;
+      const list = ambilStok();
       document.getElementById("daftarStok").innerHTML = list.map(function (s) {
-        return '<div class="stok-row"><span>' + s.nama + '</span><b>' + s.jumlah + ' ' + s.satuan + '</b></div>';
+        return '<div class="row-item"><span>' + s.nama + '</span><b>' + s.jumlah + ' ' + s.satuan + '</b></div>';
       }).join("");
+    }
+
+    function tambahStokAyam() {
+      const list = ambilStok();
+      list.forEach(function (s) {
+        if (s.key === "ayam") s.jumlah = Number((s.jumlah + 5).toFixed(2));
+      });
+      localStorage.setItem("mhg_stok_bahan", JSON.stringify(list));
+      renderStok();
+    }
+
+    function resetStokDefault() {
+      localStorage.setItem("mhg_stok_bahan", JSON.stringify(stokDefault));
+      renderStok();
+    }
+
+    function bandingkanSupplier() {
+      const daftar = [
+        { nama: "Supplier A", harga: Number(document.getElementById("sup1").value) || 0 },
+        { nama: "Supplier B", harga: Number(document.getElementById("sup2").value) || 0 },
+        { nama: "Supplier C", harga: Number(document.getElementById("sup3").value) || 0 }
+      ].sort(function (a, b) { return a.harga - b.harga; });
+      const termurah = daftar[0];
+      localStorage.setItem("mhg_supplier_ayam", JSON.stringify(daftar));
+      document.getElementById("hasilSupplier").innerText =
+        "Termurah: " + termurah.nama + " (" + rupiahBO(termurah.harga) + "/kg)";
+    }
+
+    function catatAbsen(tipe) {
+      const nama = document.getElementById("namaKaryawan").value.trim() || "Karyawan";
+      const list = JSON.parse(localStorage.getItem("mhg_absensi") || "[]");
+      list.push({ nama: nama, tipe: tipe, waktu: new Date().toLocaleString("id-ID") });
+      localStorage.setItem("mhg_absensi", JSON.stringify(list));
+      document.getElementById("hasilAbsen").innerHTML = list.slice(-3).reverse().map(function (a) {
+        return "• " + a.nama + " - " + a.tipe + " (" + a.waktu + ")";
+      }).join("<br>");
+    }
+
+    function hitungSlipGaji() {
+      const pokok = Number(document.getElementById("gajiPokok").value) || 0;
+      const bonus = Number(document.getElementById("bonusTarget").value) || 0;
+      document.getElementById("hasilSlipGaji").innerText =
+        "Total Diterima: " + rupiahBO(pokok + bonus) + " (Pokok " + rupiahBO(pokok) + " + Bonus " + rupiahBO(bonus) + ")";
     }
 
     function simpanLogOperasional() {
       const jenis = document.getElementById("jenisLaporan").value;
+      const rugi = Number(document.getElementById("nilaiKerugian").value) || 0;
       const ket = document.getElementById("ketLaporan").value.trim();
       const logs = JSON.parse(localStorage.getItem("mhg_audit_log") || "[]");
-      logs.push({ jenis: jenis, ket: ket || "-", waktu: new Date().toLocaleString("id-ID") });
+      logs.push({ jenis: jenis, rugi: rugi, ket: ket || "-", waktu: new Date().toLocaleString("id-ID") });
       localStorage.setItem("mhg_audit_log", JSON.stringify(logs));
       document.getElementById("hasilLogOps").innerHTML = logs.slice(-3).reverse().map(function (l) {
-        return "• [" + l.jenis + "] " + l.ket + " (" + l.waktu + ")";
+        return "• [" + l.jenis + "] " + l.ket + " (" + rupiahBO(l.rugi) + ")";
       }).join("<br>");
       document.getElementById("ketLaporan").value = "";
+      document.getElementById("nilaiKerugian").value = "0";
+      segarkanDashboardOwner();
     }
 
     function kirimWaPelanggan() {
@@ -479,6 +728,7 @@
       localStorage.setItem("mhg_bo_m710", JSON.stringify({ tgl: tgl, omzet: omzet, tarif: tarif, pb1: pb1, bersih: bersih }));
       document.getElementById("bo-pajak-hasil").innerText =
         "PB1 (" + tarif + "%): " + rupiahBO(pb1) + " | Omzet setelah PB1: " + rupiahBO(bersih);
+      segarkanDashboardOwner();
       return { tgl: tgl, omzet: omzet, tarif: tarif, pb1: pb1, bersih: bersih };
     }
 
@@ -517,6 +767,15 @@
       renderDriverBO();
     }
 
+    function simpanAsetBO() {
+      const nama = document.getElementById("bo-aset-nama").value.trim() || "Grill";
+      const tgl = document.getElementById("bo-aset-tgl").value || "Belum dijadwalkan";
+      const status = document.getElementById("bo-aset-status").value;
+      localStorage.setItem("mhg_bo_m17", JSON.stringify({ nama: nama, tgl: tgl, status: status }));
+      document.getElementById("bo-aset-hasil").innerText =
+        nama + " | Servis: " + tgl + " | Status: " + status;
+    }
+
     function simpanLegalBO() {
       const exp = document.getElementById("bo-halal-exp").value;
       const nib = document.getElementById("bo-nib").value.trim() || "Belum diisi";
@@ -539,14 +798,35 @@
         "Tersimpan ke daftar belanja: " + total.toFixed(1) + " kg (tambah +" + tambahan.toFixed(1) + " kg)";
     }
 
+    function segarkanDashboardOwner() {
+      const omzet = Number(localStorage.getItem("mhg_omzet_harian") || 0);
+      const tarif = Number(document.getElementById("bo-tarif-pajak").value || 10);
+      const pb1 = omzet * (tarif / 100);
+      const logs = JSON.parse(localStorage.getItem("mhg_audit_log") || "[]");
+      const waste = logs.reduce(function (acc, cur) { return acc + (Number(cur.rugi) || 0); }, 0);
+      const kds = JSON.parse(localStorage.getItem("mhg_kds_orders") || "[]");
+      const selesai = kds.filter(function (o) { return o.status === "Selesai"; }).length;
+      document.getElementById("own-omzet").innerText = rupiahBO(omzet);
+      document.getElementById("own-pb1").innerText = rupiahBO(pb1);
+      document.getElementById("own-waste").innerText = rupiahBO(waste);
+      document.getElementById("own-order").innerText = selesai + " order";
+    }
+
     renderMenu();
     renderStok();
+    renderKds();
     renderDriverBO();
     document.getElementById("bo-tgl").value = new Date().toISOString().slice(0, 10);
-    const omzetTersimpan = Number(localStorage.getItem("mhg_omzet_harian") || 0);
-    document.getElementById("infoOmzetSistem").innerText = "Omzet Sistem Hari Ini: " + rupiahBO(omzetTersimpan);
-    if (omzetTersimpan > 0) {
-      document.getElementById("bo-omzet").value = omzetTersimpan;
+    const omzetAwal = Number(localStorage.getItem("mhg_omzet_harian") || 0);
+    document.getElementById("infoOmzetSistem").innerText = "Omzet Sistem Hari Ini: " + rupiahBO(omzetAwal);
+    if (omzetAwal > 0) document.getElementById("bo-omzet").value = omzetAwal;
+    const m17 = JSON.parse(localStorage.getItem("mhg_bo_m17") || "null");
+    if (m17) {
+      document.getElementById("bo-aset-nama").value = m17.nama;
+      if (m17.tgl && m17.tgl.includes("-")) document.getElementById("bo-aset-tgl").value = m17.tgl;
+      document.getElementById("bo-aset-status").value = m17.status;
+      document.getElementById("bo-aset-hasil").innerText =
+        m17.nama + " | Servis: " + m17.tgl + " | Status: " + m17.status;
     }
     const m18 = JSON.parse(localStorage.getItem("mhg_bo_m18") || "null");
     if (m18) {
@@ -559,6 +839,7 @@
       document.getElementById("bo-ai-hasil").innerText =
         "Daftar belanja tersimpan: " + Number(m19.total).toFixed(1) + " kg";
     }
+    segarkanDashboardOwner();
   </script>
 </body>
 </html>
