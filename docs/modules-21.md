@@ -1,0 +1,28 @@
+# MHG & King's Chicken Steak — Buna Twins (21 Modul)
+
+Status:
+- `Ready` = Fase 1 (prioritas awal)
+- `Phase 2` = Fase 2 (kontrol, keuangan, operasional lanjutan)
+- `Integration/Vendor` = Fase 3 / butuh API, hardware, atau vendor
+
+1. POS Kasir (`Ready`)
+2. GrabFood / GoFood / ShopeeFood (`Integration/Vendor`)
+3. Inventory + Stock Opname + Resep/BOM (`Ready`)
+4. Purchase + Supplier (`Phase 2`)
+5. HR + Payroll + Absensi (`Phase 2`)
+6. CRM + Loyalty (`Phase 2`)
+7. Finance + Laporan Laba Rugi (`Ready`)
+8. Printer + Hardware (`Integration/Vendor`)
+9. Anti-Fraud + CCTV + Offline (`Integration/Vendor`)
+10. Multi-Outlet + Pajak + Backup (`Phase 2`)
+11. Master Data + Menu Engineering (`Ready`)
+12. Promosi + Voucher + Diskon (`Phase 2`)
+13. Delivery & Driver (`Integration/Vendor`)
+14. Dashboard Owner (`Phase 2`)
+15. Waste + QC (`Phase 2`)
+16. Komplain + Retur + Refund (`Phase 2`)
+17. Maintenance + Aset (`Phase 2`)
+18. Legal + Dokumen + Perizinan (`Phase 2`)
+19. AI + Analisa Prediktif (`Integration/Vendor`)
+20. User Role + Hak Akses + SOP Digital (`Ready`)
+21. Integrasi Eksternal / API + Payment (`Integration/Vendor`)
