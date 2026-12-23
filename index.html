@@ -841,5 +841,96 @@
     }
     segarkanDashboardOwner();
   </script>
+  <!-- BUNA TWINS: 21 MODUL OVERLAY (AMAN TANPA MERUSAK LAYOUT LAMA) -->
+<style>
+  #bt21-fab {
+    position: fixed; right: 14px; bottom: 14px; z-index: 9999;
+    background: #7a1c1c; color: #fff; border: 0; border-radius: 999px;
+    padding: 10px 14px; font: 600 13px/1.2 system-ui, sans-serif;
+    box-shadow: 0 6px 18px rgba(0,0,0,.22); cursor: pointer;
+  }
+  #bt21-drawer {
+    display: none; position: fixed; inset: 0; z-index: 10000;
+    background: rgba(0,0,0,.45);
+  }
+  #bt21-drawer.open { display: flex; justify-content: flex-end; }
+  #bt21-panel {
+    width: min(440px, 100vw); height: 100%; background: #fff; color: #1a1a1a;
+    overflow: auto; padding: 14px; font: 13px/1.45 system-ui, sans-serif;
+  }
+  .bt21-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .bt21-item { border: 1px solid #e2e4e9; border-radius: 10px; padding: 10px; margin-top: 8px; }
+  .bt21-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .bt21-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .b-ready { background: #dcfce7; color: #166534; }
+  .b-p2 { background: #fef9c3; color: #854d0e; }
+  .b-ext { background: #e0e7ff; color: #3730a3; }
+  .bt21-note { width: 100%; margin-top: 6px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+</style>
+
+<button id="bt21-fab" type="button">21 Modul</button>
+<div id="bt21-drawer" aria-hidden="true">
+  <div id="bt21-panel">
+    <div class="bt21-head">
+      <strong>Buna Twins — 21 Modul</strong>
+      <button id="bt21-close" type="button">Tutup</button>
+    </div>
+    <p style="margin:6px 0 10px;color:#555;">Catatan uji coba tersimpan otomatis di browser (localStorage).</p>
+    <div id="bt21-list"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const MODULES = [
+    ["01", "POS Kasir", "ready", "Ready"],
+    ["02", "GrabFood / GoFood / ShopeeFood", "ext", "Integration/Vendor"],
+    ["03", "Inventory + Stock Opname + Resep (BOM)", "ready", "Ready"],
+    ["04", "Purchase + Supplier", "p2", "Phase 2"],
+    ["05", "HR + Payroll + Absensi", "p2", "Phase 2"],
+    ["06", "CRM + Loyalty", "p2", "Phase 2"],
+    ["07", "Finance + Laporan Laba Rugi", "ready", "Ready"],
+    ["08", "Printer + Hardware", "ext", "Integration/Vendor"],
+    ["09", "Anti-Fraud + CCTV + Offline", "ext", "Integration/Vendor"],
+    ["10", "Multi-Outlet + Pajak + Backup", "p2", "Phase 2"],
+    ["11", "Master Data + Menu Engineering", "ready", "Ready"],
+    ["12", "Promosi + Voucher + Diskon", "p2", "Phase 2"],
+    ["13", "Delivery & Driver", "ext", "Integration/Vendor"],
+    ["14", "Dashboard Owner", "p2", "Phase 2"],
+    ["15", "Waste + QC", "p2", "Phase 2"],
+    ["16", "Komplain + Retur + Refund", "p2", "Phase 2"],
+    ["17", "Maintenance + Aset", "p2", "Phase 2"],
+    ["18", "Legal + Dokumen + Perizinan", "p2", "Phase 2"],
+    ["19", "AI + Analisa Prediktif", "ext", "Integration/Vendor"],
+    ["20", "User Role + Hak Akses + SOP Digital", "ready", "Ready"],
+    ["21", "Integrasi Eksternal / API + Payment", "ext", "Integration/Vendor"]
+  ];
+  const KEY = "bt21_notes_v1";
+  const notes = JSON.parse(localStorage.getItem(KEY) || "{}");
+  const drawer = document.getElementById("bt21-drawer");
+  const list = document.getElementById("bt21-list");
+
+  list.innerHTML = MODULES.map(([no, name, cls, label]) => `
+    <div class="bt21-item">
+      <div class="bt21-top">
+        <span>${no}. ${name}</span>
+        <span class="bt21-badge b-${cls}">${label}</span>
+      </div>
+      <input class="bt21-note" data-id="${no}" placeholder="Catatan / status cek..." value="${(notes[no] || "").replace(/"/g, "&quot;")}" />
+    </div>
+  `).join("");
+
+  list.addEventListener("input", (e) => {
+    if (!e.target.matches(".bt21-note")) return;
+    notes[e.target.dataset.id] = e.target.value;
+    localStorage.setItem(KEY, JSON.stringify(notes));
+  });
+
+  document.getElementById("bt21-fab").onclick = () => drawer.classList.add("open");
+  document.getElementById("bt21-close").onclick = () => drawer.classList.remove("open");
+  drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.remove("open"); };
+})();
+</script>
+
 </body>
 </html>
