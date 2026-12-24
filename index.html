@@ -11,7 +11,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 12px 12px 88px; background: #f2f3f7;
+      margin: 0; padding: 12px 12px 92px; background: #f2f3f7;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1a1a1a;
     }
     .app-wrap { max-width: 680px; margin: 0 auto; }
@@ -83,17 +83,15 @@
       font-size: 12px; line-height: 1.35; white-space: pre-wrap;
     }
     .status-text { font-size: 12px; color: #374151; margin-top: 6px; }
-    details summary {
-      cursor: pointer; font-weight: 700; font-size: 15px; color: #7a1c1c; list-style: none;
-    }
+    details summary { cursor: pointer; font-weight: 700; font-size: 15px; color: #7a1c1c; list-style: none; }
     .fab-21 {
-      position: fixed; right: 16px; bottom: 16px; z-index: 40;
+      position: fixed; right: 16px; bottom: 16px; z-index: 999;
       border: 0; border-radius: 999px; padding: 13px 18px;
       background: #7a1c1c; color: #fff; font-weight: 700; font-size: 14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.22); cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer;
     }
     .drawer-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 50;
+      display: none; position: fixed; inset: 0; z-index: 1000;
       background: rgba(0,0,0,0.55); justify-content: flex-end;
     }
     .drawer-backdrop.open { display: flex; }
@@ -286,13 +284,13 @@
     </div>
   </div>
 
-  <button class="fab-21" type="button" onclick="openDrawer()">21 Modul</button>
+  <button id="fab21Btn" class="fab-21" type="button">21 Modul</button>
 
-  <div id="drawer21" class="drawer-backdrop" onclick="backdropClose(event)">
+  <div id="drawer21" class="drawer-backdrop">
     <div class="drawer-panel">
       <div class="drawer-head">
         <strong>Daftar 21 Modul Buna Twins</strong>
-        <button class="btn btn--dark btn--sm" type="button" onclick="closeDrawer()">Tutup</button>
+        <button id="closeDrawerBtn" class="btn btn--dark btn--sm" type="button">Tutup</button>
       </div>
       <div id="modulesList"></div>
     </div>
@@ -394,4 +392,290 @@
       "21 WhatsApp Struk"
     ];
 
-    let CART = [
+    let CART = [];
+
+      function openDrawer() {
+      const d = document.getElementById("drawer21");
+      if (d) d.classList.add("open");
+    }
+    function closeDrawer() {
+      const d = document.getElementById("drawer21");
+      if (d) d.classList.remove("open");
+    }
+
+    document.getElementById("fab21Btn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawer21").addEventListener("click", function (e) {
+      if (e.target === this) closeDrawer();
+    });
+
+    function getCustomMenus() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CUSTOM_MENU_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) { return []; }
+    }
+    function setCustomMenus(list) { localStorage.setItem(CUSTOM_MENU_KEY, JSON.stringify(list)); }
+    function getMenuData() { return [...getCustomMenus(), ...DEFAULT_MENU]; }
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function rp(n) { return "Rp" + Number(n || 0).toLocaleString("id-ID"); }
+    function line(ch = "-") { return ch.repeat(WIDTH); }
+    function center(txt) {
+      const s = String(txt || "").slice(0, WIDTH);
+      return " ".repeat(Math.max(0, Math.floor((WIDTH - s.length) / 2))) + s;
+    }
+    function lr(left, right) {
+      const l = String(left || ""), r = String(right || "");
+      if (l.length + r.length >= WIDTH) return (l + " " + r).slice(0, WIDTH);
+      return l + " ".repeat(WIDTH - l.length - r.length) + r;
+    }
+
+    function renderCustomMenuList() {
+      const box = document.getElementById("customMenuList");
+      const list = getCustomMenus();
+      if (!list.length) {
+        box.innerHTML = `<div class="custom-row"><span class="cart-meta">Belum ada menu tambahan di HP ini.</span></div>`;
+        return;
+      }
+      box.innerHTML = list.map((m, i) => `
+        <div class="custom-row">
+          <div><strong>${esc(m.name)}</strong><div class="cart-meta">${esc(m.cat)} • ${rp(m.price)}</div></div>
+          <div class="row-actions">
+            <button type="button" class="btn btn--amber btn--sm" onclick="editCustomMenuPrice(${i})">Edit Harga</button>
+            <button type="button" class="btn btn--danger btn--sm" onclick="deleteCustomMenu(${i})">Hapus</button>
+          </div>
+        </div>`).join("");
+    }
+
+    function saveNewMenu() {
+      const cat = document.getElementById("newMenuCat").value;
+      const name = (document.getElementById("newMenuName").value || "").trim();
+      const price = Math.max(0, Number(document.getElementById("newMenuPrice").value || 0));
+      const status = document.getElementById("newMenuStatus");
+      if (!name) { status.textContent = "Isi nama menu/paket dulu."; return; }
+      const list = getCustomMenus();
+      list.unshift({ cat, name, price, kind: "none" });
+      setCustomMenus(list);
+      document.getElementById("newMenuName").value = "";
+      document.getElementById("newMenuPrice").value = "";
+      populateCategories();
+      document.getElementById("categorySelect").value = cat;
+      populateMenuSelect();
+      renderCustomMenuList();
+      status.textContent = `Tersimpan: ${name} (${rp(price)}) di kategori ${cat}.`;
+    }
+
+    function editCustomMenuPrice(i) {
+      const list = getCustomMenus();
+      const item = list[i];
+      if (!item) return;
+      const input = prompt(`Ubah harga untuk "${item.name}" (Rp):`, String(item.price));
+      if (input === null) return;
+      const nextPrice = Math.max(0, Number(String(input).replace(/\D/g, "") || 0));
+      list[i] = { ...item, price: nextPrice };
+      setCustomMenus(list);
+      populateMenuSelect();
+      renderCustomMenuList();
+    }
+
+    function deleteCustomMenu(i) {
+      const list = getCustomMenus();
+      if (!list[i]) return;
+      list.splice(i, 1);
+      setCustomMenus(list);
+      populateCategories();
+      populateMenuSelect();
+      renderCustomMenuList();
+    }
+
+    function resetCustomMenus() {
+      localStorage.removeItem(CUSTOM_MENU_KEY);
+      populateCategories();
+      populateMenuSelect();
+      renderCustomMenuList();
+    }
+
+    function exportCustomMenus() {
+      const text = JSON.stringify(getCustomMenus(), null, 2);
+      document.getElementById("menuBackupJson").value = text;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
+      document.getElementById("backupStatus").textContent = "Diekspor & disalin ke clipboard.";
+    }
+
+    function importCustomMenus() {
+      const raw = (document.getElementById("menuBackupJson").value || "").trim();
+      const status = document.getElementById("backupStatus");
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error();
+        const clean = parsed.filter(x => x && typeof x.name === "string" && x.name.trim()).map(x => ({
+          cat: (x.cat || "Paket Ramadan").trim(),
+          name: x.name.trim(),
+          price: Math.max(0, Number(x.price || 0)),
+          kind: x.kind || "none"
+        }));
+        setCustomMenus(clean);
+        populateCategories(); populateMenuSelect(); renderCustomMenuList();
+        status.textContent = `Berhasil mengimpor ${clean.length} menu.`;
+      } catch (_) { status.textContent = "JSON tidak valid."; }
+    }
+
+    function downloadMenuJson() {
+      const blob = new Blob([JSON.stringify(getCustomMenus(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "buna-twins-menu-tambahan.json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function populateCategories() {
+      const cats = [...new Set(getMenuData().map(m => m.cat))];
+      const sel = document.getElementById("categorySelect");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="ALL">Semua Kategori</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    }
+
+    function populateMenuSelect() {
+      const data = getMenuData();
+      const cat = document.getElementById("categorySelect").value;
+      const list = data.map((m, idx) => ({ ...m, idx })).filter(m => cat === "ALL" || m.cat === cat);
+      const sel = document.getElementById("menuSelect");
+      sel.innerHTML = list.map(m => `<option value="${m.idx}">${esc(m.name)} — ${rp(m.price)}</option>`).join("");
+      syncVariantOptions();
+    }
+
+    function syncVariantOptions() {
+      const item = getMenuData()[Number(document.getElementById("menuSelect").value || 0)];
+      const vsel = document.getElementById("variantSelect");
+      let opts = ["-"];
+      if (item) {
+        if (item.kind === "mie") opts = ["Kuah Merah", "Kuah Rempah", "Kuah Ladahitam", "Kuah BBQ"];
+        if (item.kind === "steak") opts = ["Grill", "Crispy"];
+        if (item.kind === "dimsum_kuah") opts = ["Kuah Merah", "Kuah Rempah"];
+        if (item.kind === "dimsum_bakar") opts = ["Sauce Brown", "Sauce Blackpaper", "Sauce Barbeque", "Sauce Lava", "Sauce Mentai", "Sauce Cheese"];
+        if (item.kind === "bakso_iga") opts = ["Sauce Mild", "Sauce Spicy"];
+      }
+      vsel.innerHTML = opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+    }
+
+    function populateToppings() {
+      document.getElementById("toppingSelect").innerHTML = TOPPINGS.map((t, i) =>
+        `<option value="${i}">${esc(t.name)}${t.price ? " (" + rp(t.price) + ")" : ""}</option>`
+      ).join("");
+    }
+
+    function addMenuToCart() {
+      const item = getMenuData()[Number(document.getElementById("menuSelect").value || 0)];
+      if (!item) return;
+      const variant = document.getElementById("variantSelect").value;
+      const lvlEl = document.getElementById("levelSelect");
+      const lvlText = item.kind === "mie" && lvlEl.selectedIndex > 0 ? lvlEl.options[lvlEl.selectedIndex].text.split(" ").slice(0, 2).join(" ") : "";
+      const lvlFee = item.kind === "mie" ? Number(lvlEl.value || 0) : 0;
+      const top = TOPPINGS[Number(document.getElementById("toppingSelect").value || 0)] || { name: "Tanpa Toping", price: 0 };
+      const qty = Math.max(1, Number(document.getElementById("addQty").value || 1));
+      const note = (document.getElementById("addNote").value || "").trim();
+      const tags = [variant !== "-" ? variant : "", lvlText, top.price > 0 ? top.name : ""].filter(Boolean);
+      CART.push({ name: item.name, variantText: tags.join(" / "), price: item.price + lvlFee + top.price, qty, note });
+      document.getElementById("addQty").value = 1;
+      document.getElementById("toppingSelect").value = 0;
+      document.getElementById("addNote").value = "";
+      renderCart(); renderReceiptPreview();
+    }
+
+    function removeCartItem(i) { CART.splice(i, 1); renderCart(); renderReceiptPreview(); }
+    function clearCart() { CART = []; renderCart(); renderReceiptPreview(); }
+
+    function renderCart() {
+      const el = document.getElementById("cartList");
+      if (!CART.length) { el.innerHTML = `<div class="cart-row"><span class="cart-meta">Belum ada menu dipilih.</span></div>`; return; }
+      el.innerHTML = CART.map((it, i) => `
+        <div class="cart-row">
+          <div><strong>${it.qty}x ${esc(it.name)}</strong><div class="cart-meta">${rp(it.qty * it.price)}${it.variantText ? " • " + esc(it.variantText) : ""}${it.note ? " • " + esc(it.note) : ""}</div></div>
+          <button type="button" class="btn btn--dark btn--sm" onclick="removeCartItem(${i})">Hapus</button>
+        </div>`).join("");
+    }
+
+    function getOrderPayload() {
+      const subtotal = CART.reduce((s, it) => s + it.qty * it.price, 0);
+      const discount = Math.max(0, Number(document.getElementById("orderDiscount").value || 0));
+      return {
+        queueNo: (document.getElementById("queueNo").value || "A-01").trim(),
+        copyType: document.getElementById("copyType").value,
+        date: new Date().toLocaleString("id-ID", { hour12: false }),
+        items: CART, subtotal, discount, total: Math.max(0, subtotal - discount)
+      };
+    }
+
+    function buildReceipt58() {
+      const o = getOrderPayload();
+      const rows = [
+        center("MHG & KING'S CHICKEN STEAK"), center("BUNA TWINS"), center("SALINAN: " + o.copyType),
+        line("="), lr("Antrean: " + o.queueNo, ""), center(o.date), line("-")
+      ];
+      if (!o.items.length) rows.push(center("(Kosong)"));
+      else o.items.forEach(it => {
+        rows.push(lr(`${it.qty}x ${it.name}`, rp(it.qty * it.price)));
+        if (it.variantText) rows.push(("  " + it.variantText).slice(0, WIDTH));
+        if (it.note) rows.push(("  * " + it.note).slice(0, WIDTH));
+      });
+      rows.push(line("-"));
+      if (o.discount > 0) { rows.push(lr("Subtotal", rp(o.subtotal))); rows.push(lr("Diskon", "-" + rp(o.discount))); }
+      rows.push(lr("TOTAL", rp(o.total))); rows.push(line("=")); rows.push(center("Terima kasih"));
+      return rows.join("\n");
+    }
+
+    function renderReceiptPreview() { document.getElementById("bt-receipt-text").textContent = buildReceipt58(); }
+    function setReceiptStatus(m) { document.getElementById("bt-receipt-status").textContent = m; }
+
+    async function btCopyReceipt() {
+      const txt = buildReceipt58(); renderReceiptPreview();
+      try { await navigator.clipboard.writeText(txt); setReceiptStatus("Struk 58mm tersalin."); }
+      catch (_) {
+        const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta); setReceiptStatus("Struk 58mm tersalin.");
+      }
+    }
+    function btPrintReceipt() { renderReceiptPreview(); setReceiptStatus("Membuka dialog cetak..."); window.print(); }
+    function btSendRawBT() {
+      const txt = buildReceipt58() + "\n\n\n"; renderReceiptPreview();
+      window.location.href = "rawbt:base64," + btoa(unescape(encodeURIComponent(txt)));
+      setReceiptStatus("Mengirim ke RawBT...");
+    }
+    function sendWA() {
+      let phone = (document.getElementById("waPhone").value || "").replace(/\D/g, "");
+      if (phone.startsWith("0")) phone = "62" + phone.slice(1);
+      if (!phone) { document.getElementById("waStatus").textContent = "Masukkan nomor WA dulu."; return; }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildReceipt58())}`, "_blank");
+    }
+    function calcNet() {
+      const gross = Number(document.getElementById("grossPrice").value || 0);
+      const pct = Number(document.getElementById("commPct").value || 0);
+      const disc = Number(document.getElementById("promoDisc").value || 0);
+      const fee = Math.round((gross * pct) / 100);
+      const net = gross - fee - disc;
+      document.getElementById("netResult").innerHTML =
+        `<strong>${esc(document.getElementById("platform").value)}</strong> — Komisi: ${rp(fee)} | Diskon: ${rp(disc)} | <strong>Bersih: ${rp(net)}</strong>`;
+    }
+    function renderModules() {
+      const box = document.getElementById("modulesList");
+      box.innerHTML = MODULES_21.map((name, i) => {
+        const key = "bt_mod_note_" + i;
+        const saved = localStorage.getItem(key) || "";
+        return `<div class="mod-item"><div class="mod-top"><span>${esc(name)}</span><span class="badge">Ready</span></div><input type="text" placeholder="Catatan uji coba..." value="${esc(saved)}" oninput="localStorage.setItem('${key}', this.value)"></div>`;
+      }).join("");
+    }
+
+    populateCategories();
+    populateMenuSelect();
+    populateToppings();
+    renderCustomMenuList();
+    renderCart();
+    renderReceiptPreview();
+    renderModules();
+  </script>
+</body>
+</html>
