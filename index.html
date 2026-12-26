@@ -85,7 +85,7 @@
     <div id="loginCard" class="card card--maroon">
       <h2>Login Akses User</h2>
       <div class="grid-2">
-        <div><label for="loginRole">Pilih User</label><select id="loginRole"><option value="kasir">1. Kasir (Penjualan Saja)</option><option value="manager">2. Manager (Database &amp; Opname)</option><option value="owner">3. Owner (Semua + Omzet)</option></select></div>
+        <div><label for="loginRole">Pilih User</label><select id="loginRole"><option value="kasir">1. Kasir (Penjualan Saja)</option><option value="manager">2. Manager / Admin (Database, Opname &amp; Tutup Kasir)</option><option value="owner">3. Owner (Semua + Omzet)</option></select></div>
         <div><label for="loginPin">PIN Akses</label><input id="loginPin" type="password" inputmode="numeric" placeholder="Masukkan PIN"></div>
       </div>
       <div class="grid-2">
@@ -211,6 +211,15 @@
         </div>
         <div id="soStatus" class="status-text"></div>
         <div id="soList" class="data-list"></div>
+      </div>
+
+      <div class="card card--amber">
+        <h2>Tutup Kasir Harian (Admin / Manager)</h2>
+        <button class="btn btn--purple" type="button" onclick="exportSalesText()">Salin Rekap Omzet Hari Ini</button>
+        <button class="btn btn--amber" type="button" onclick="closeCashierShift()">Tutup Kasir (Arsip &amp; Reset Hari Ini)</button>
+        <div id="managerShiftStatus" class="status-text"></div>
+        <label>Arsip Tutup Kasir Harian</label>
+        <div id="shiftArchiveListManager" class="data-list"></div>
       </div>
     </div>
 
@@ -349,7 +358,7 @@
       if (!activeRole) { badge.textContent = "TERKUNCI"; document.getElementById("loginStatus").textContent = "Masukkan PIN sesuai peran Anda."; return; }
       badge.textContent = activeRole.toUpperCase(); logoutBtn.classList.remove("hidden"); document.getElementById("loginStatus").textContent = "Login aktif sebagai " + activeRole.toUpperCase() + ".";
       if (activeRole === "kasir") secPos.classList.remove("hidden");
-      else if (activeRole === "manager") { secPos.classList.remove("hidden"); secMgr.classList.remove("hidden"); }
+      else if (activeRole === "manager") { secPos.classList.remove("hidden"); secMgr.classList.remove("hidden"); renderShiftArchive(); }
       else if (activeRole === "owner") { secPos.classList.remove("hidden"); secMgr.classList.remove("hidden"); secOwn.classList.remove("hidden"); fab.classList.remove("hidden"); getPinsForUi(); renderOwnerSales(); renderShiftArchive(); }
       renderReceiptPreview();
     }
@@ -447,11 +456,12 @@
     function clearStockOpname() { localStorage.removeItem(STOCK_OPNAME_KEY); renderStockOpname(); }
     function renderStockOpname() { const list = loadJson(STOCK_OPNAME_KEY, []), el = document.getElementById("soList"); el.innerHTML = list.length ? list.slice(0, 20).map(x => `<div class="data-row"><div><strong>${x.item}</strong> <span class="meta">(${x.time})</span><div class="meta">Sistem: ${x.sys} • Fisik: ${x.act} • Selisih: ${x.diff} ${x.unit}${x.note ? " • " + x.note : ""}</div></div></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada riwayat opname.</span></div>`; }
     function renderOwnerSales() { const today = new Date().toISOString().slice(0, 10), logs = loadJson(SALES_LOG_KEY, []).filter(o => o.date === today), paid = logs.filter(o => o.payStatus === "LUNAS").reduce((s, o) => s + o.total, 0), unpaid = logs.filter(o => o.payStatus !== "LUNAS").reduce((s, o) => s + o.total, 0); document.getElementById("statCount").textContent = logs.length; document.getElementById("statNet").textContent = rp(paid); document.getElementById("statUnpaid").textContent = rp(unpaid); document.getElementById("salesList").innerHTML = logs.length ? logs.map(o => `<div class="data-row"><div><strong>${o.queue} • ${o.customer || "-"}</strong> <span class="meta">(${o.time} • Meja ${o.tableNo || "-"})</span></div><strong>${rp(o.total)}</strong></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada transaksi hari ini.</span></div>`; }
-    async function exportSalesText() { const today = new Date().toISOString().slice(0, 10), logs = loadJson(SALES_LOG_KEY, []).filter(o => o.date === today), paid = logs.filter(o => o.payStatus === "LUNAS").reduce((s, o) => s + o.total, 0), txt = `Rekap ${today}\nTransaksi: ${logs.length}\nOmzet Lunas: ${rp(paid)}`; try { await navigator.clipboard.writeText(txt); } catch {} document.getElementById("ownerSalesStatus").textContent = "Rekap omzet disalin."; }
-    function clearTodaySales() { const today = new Date().toISOString().slice(0, 10), rest = loadJson(SALES_LOG_KEY, []).filter(o => o.date !== today); saveJson(SALES_LOG_KEY, rest); renderOwnerSales(); renderOrderHistory(); document.getElementById("ownerSalesStatus").textContent = "Omzet hari ini direset."; }
+    function setShiftStatus(msg) { const o = document.getElementById("ownerSalesStatus"), m = document.getElementById("managerShiftStatus"); if (o) o.textContent = msg; if (m) m.textContent = msg; }
+    async function exportSalesText() { const today = new Date().toISOString().slice(0, 10), logs = loadJson(SALES_LOG_KEY, []).filter(o => o.date === today), paid = logs.filter(o => o.payStatus === "LUNAS").reduce((s, o) => s + o.total, 0), txt = `Rekap ${today}\nTransaksi: ${logs.length}\nOmzet Lunas: ${rp(paid)}`; try { await navigator.clipboard.writeText(txt); } catch {} setShiftStatus("Rekap omzet disalin."); }
+    function clearTodaySales() { const today = new Date().toISOString().slice(0, 10), rest = loadJson(SALES_LOG_KEY, []).filter(o => o.date !== today); saveJson(SALES_LOG_KEY, rest); renderOwnerSales(); renderOrderHistory(); setShiftStatus("Omzet hari ini direset."); }
     function closeCashierShift() {
       const today = new Date().toISOString().slice(0, 10), allLogs = loadJson(SALES_LOG_KEY, []), todayLogs = allLogs.filter(o => o.date === today);
-      if (!todayLogs.length) { document.getElementById("ownerSalesStatus").textContent = "Tidak ada transaksi hari ini untuk ditutup."; return; }
+      if (!todayLogs.length) { setShiftStatus("Tidak ada transaksi hari ini untuk ditutup."); return; }
       const unpaid = todayLogs.filter(o => o.payStatus !== "LUNAS").length;
       if (unpaid && !confirm(`Masih ada ${unpaid} transaksi BELUM BAYAR. Tetap tutup kasir?`)) return;
       const paidTotal = todayLogs.filter(o => o.payStatus === "LUNAS").reduce((s, o) => s + o.total, 0);
@@ -462,9 +472,9 @@
       const tblEl = document.getElementById("tableNo"); tblEl.value = ""; tblEl.readOnly = false;
       document.getElementById("queueNo").value = "A-01";
       renderOwnerSales(); renderOrderHistory(); renderShiftArchive(); renderReceiptPreview();
-      document.getElementById("ownerSalesStatus").textContent = `Tutup kasir ${today} selesai. Antrean balik ke A-01.`;
+      setShiftStatus(`Tutup kasir ${today} selesai. Antrean balik ke A-01.`);
     }
-    function renderShiftArchive() { const el = document.getElementById("shiftArchiveList"); if (!el) return; const archive = loadJson(SHIFT_ARCHIVE_KEY, []); el.innerHTML = archive.length ? archive.slice(0, 14).map(a => `<div class="data-row"><div><strong>Tutup ${a.date}</strong> <span class="meta">(${a.closedAt} • ${a.count} trx)</span></div><strong>${rp(a.paidTotal)}</strong></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada arsip tutup kasir.</span></div>`; }
+    function renderShiftArchive() { const archive = loadJson(SHIFT_ARCHIVE_KEY, []), html = archive.length ? archive.slice(0, 14).map(a => `<div class="data-row"><div><strong>Tutup ${a.date}</strong> <span class="meta">(${a.closedAt} • ${a.count} trx)</span></div><strong>${rp(a.paidTotal)}</strong></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada arsip tutup kasir.</span></div>`; const elO = document.getElementById("shiftArchiveList"), elM = document.getElementById("shiftArchiveListManager"); if (elO) elO.innerHTML = html; if (elM) elM.innerHTML = html; }
     function calcNet() { const p = document.getElementById("platform").value, g = Number(document.getElementById("grossPrice").value || 0), pct = Number(document.getElementById("commPct").value || 0), disc = Number(document.getElementById("promoDisc").value || 0), net = Math.max(0, g - (g * pct / 100) - disc); document.getElementById("netResult").textContent = `${p}: estimasi bersih diterima ${rp(net)}.`; }
     function initModulesDrawer() { document.getElementById("modulesList").innerHTML = MODULES_21.map(m => `<div class="mod-item"><div class="mod-top"><span>${m}</span><span class="badge">Aktif</span></div></div>`).join(""); document.getElementById("fab21Btn").onclick = () => document.getElementById("drawer21").classList.add("open"); document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("drawer21").classList.remove("open"); }
     initMenuSelectors(); initModulesDrawer(); renderCart(); renderCustomMenus(); renderStockOpname(); renderOrderHistory(); renderShiftArchive(); renderReceiptPreview();
