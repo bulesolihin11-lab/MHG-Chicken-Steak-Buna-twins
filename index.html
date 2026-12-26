@@ -93,12 +93,17 @@
       </div>
       <div id="loginStatus" class="status-text">Masukkan PIN sesuai peran Anda.</div>
     </div>
+
     <div id="secPos" class="hidden">
       <div class="card card--maroon">
         <h2>Kasir Penjualan &amp; Struk 58mm</h2>
         <div class="grid-2">
           <div><label for="queueNo">No. Antrean</label><input id="queueNo" type="text" value="A-01"></div>
           <div><label for="copyType">Salinan</label><select id="copyType" onchange="renderReceiptPreview()"><option value="DAPUR / KASIR" selected>Dapur &amp; Kasir</option><option value="DAPUR">Dapur</option><option value="KASIR">Kasir</option></select></div>
+        </div>
+        <div class="grid-2">
+          <div><label for="customerName">Nama Pemesan</label><input id="customerName" type="text" placeholder="Contoh: Budi / Tamu" oninput="renderReceiptPreview()"></div>
+          <div><label for="tableNo">No. Meja</label><input id="tableNo" type="text" placeholder="Contoh: M-04 / Takeaway" oninput="renderReceiptPreview()"></div>
         </div>
         <div class="grid-2">
           <div><label for="categorySelect">Kategori</label><select id="categorySelect" onchange="populateMenuSelect()"></select></div>
@@ -251,7 +256,6 @@
       <div id="modulesList"></div>
     </div>
   </div>
-
   <script>
     const WIDTH = 32, CUSTOM_MENU_KEY = "bt_custom_menu_v1", SALES_LOG_KEY = "bt_sales_log_v1", STOCK_OPNAME_KEY = "bt_stock_opname_v1", PINS_KEY = "bt_role_pins_v1", SESSION_ROLE_KEY = "bt_active_role_v1";
     const DEFAULT_PINS = { kasir: "1111", manager: "2222", owner: "9999" };
@@ -276,228 +280,154 @@
       { cat: "Dimsum", name: "Dimsum Ori", price: 15000, kind: "none" },
       { cat: "Dimsum", name: "Dimsum Mentai", price: 20000, kind: "none" },
       { cat: "Dimsum", name: "Dimsum Lava", price: 20000, kind: "none" },
-      { cat: "Dimsum", name: "Dimsum Kuah Merah", price: 20000, kind: "dimsum_kuah" },
-      { cat: "Dimsum", name: "Dimsum Kuah Creamy", price: 23000, kind: "dimsum_kuah" },
-      { cat: "Dimsum", name: "Dimsum Mentai Keju", price: 25000, kind: "none" },
-      { cat: "Dimsum", name: "Dimsum Goreng", price: 25000, kind: "none" },
-      { cat: "Bakso & Kuah", name: "Bakso Lumer Mentai", price: 12000, kind: "none" },
-      { cat: "Bakso & Kuah", name: "Bakso Bakar", price: 12000, kind: "none" },
-      { cat: "Bakso & Kuah", name: "Steak Bakso Iga", price: 20000, kind: "bakso_iga" },
-      { cat: "Bakso & Kuah", name: "Beranak Dalam Kuah", price: 25000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "Nasi", price: 5000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "Sosis Bakar", price: 12000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "Pangsit Basah Kuah Merah", price: 12000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "French Fries", price: 15000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "Kekian Goreng", price: 20000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "Mix Platter", price: 25000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "Fire Chicken Wings", price: 25000, kind: "none" },
-      { cat: "Minuman", name: "Rainbow (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Sweety (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Blue Blood (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Melon Squash (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Summer Happy (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Lychee Red Squash (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Orange Sky (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Fruity Funny (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Blue Lagon (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Orang Squash (Fizz)", price: 12000, kind: "none" },
-      { cat: "Minuman", name: "Mineral", price: 5000, kind: "none" },
-      { cat: "Minuman", name: "Teh Pucuk", price: 6000, kind: "none" },
-      { cat: "Minuman", name: "Es Jeruk", price: 7000, kind: "none" },
-      { cat: "Minuman", name: "Es Coklat", price: 10000, kind: "none" },
-      { cat: "Minuman", name: "Thai Tea", price: 15000, kind: "none" },
-      { cat: "Minuman", name: "Hot Kopi", price: 7000, kind: "none" },
-      { cat: "Minuman", name: "Kopi Gula Aren", price: 12000, kind: "none" },
+      { cat: "Dimsum", name: "Dimsum Kuah Merah", price: 18000, kind: "kuah" },
+      { cat: "Bakso & Kuah", name: "Bakso Kuah Ori", price: 14000, kind: "kuah" },
+      { cat: "Bakso & Kuah", name: "Bakso Kuah Merah", price: 16000, kind: "kuah" },
+      { cat: "Makanan & Cemilan", name: "Kentang Goreng", price: 12000, kind: "none" },
+      { cat: "Makanan & Cemilan", name: "Cireng Isi", price: 12000, kind: "none" },
+      { cat: "Minuman", name: "Es Teh Manis", price: 5000, kind: "none" },
       { cat: "Minuman", name: "Kopi Buna Twins", price: 15000, kind: "none" },
-      { cat: "Minuman", name: "Strawberry Latte", price: 25000, kind: "none" },
-      { cat: "Minuman", name: "Matcha Latte", price: 17000, kind: "none" },
-      { cat: "Minuman", name: "Strawberry Matcha", price: 23000, kind: "none" },
-      { cat: "Minuman", name: "Blueberry Matcha", price: 23000, kind: "none" },
-      { cat: "Minuman", name: "Teh Tawar/Panas", price: 5000, kind: "none" },
-      { cat: "Minuman", name: "Teh Manis Panas", price: 7000, kind: "none" },
-      { cat: "Minuman", name: "Es Teh Solo", price: 7000, kind: "none" },
-      { cat: "Minuman", name: "Es Jasmin Tea", price: 8000, kind: "none" },
-      { cat: "Minuman", name: "Es Lemon Tea", price: 8000, kind: "none" },
-      { cat: "Minuman", name: "Es Apple Tea", price: 10000, kind: "none" },
-      { cat: "Minuman", name: "Es Lychee Tea", price: 10000, kind: "none" },
-      { cat: "Minuman", name: "Es Mango Tea", price: 10000, kind: "none" },
-      { cat: "Minuman", name: "Sparkling Apple", price: 15000, kind: "none" },
-      { cat: "Minuman", name: "Sparkling Lychee", price: 15000, kind: "none" },
-      { cat: "Minuman", name: "Sparkling Mango", price: 15000, kind: "none" }
+      { cat: "Minuman", name: "Sparkling Apple", price: 15000, kind: "none" }
     ];
+    const VARIANTS = {
+      mie: ["Kuah Ori", "Kuah Merah", "Kuah Rempah", "Goreng / Nyemek"],
+      steak: ["Hotplate Standar", "Extra Sauce"],
+      dimsum_bakar: ["Saus Pedas Manis", "Mentai"],
+      kuah: ["Kuah Ori", "Kuah Merah"],
+      none: ["-"]
+    };
     const TOPPINGS = [
-      { name: "Tanpa Toping", price: 0 }, { name: "Toping Pangsit Basah", price: 3000 }, { name: "Toping Bakso", price: 4000 },
-      { name: "Toping Sosis", price: 4000 }, { name: "Toping Keju", price: 4000 }, { name: "Toping Telur", price: 5000 },
-      { name: "Toping Ayam Crispy", price: 6000 }, { name: "Toping Mozarella", price: 6000 }, { name: "Toping Dimsum", price: 9000 },
-      { name: "Toping Kekian Goreng", price: 9000 }
+      { label: "Tanpa Toping", price: 0 },
+      { label: "Extra Keju (+Rp3.000)", price: 3000 },
+      { label: "Extra Telur (+Rp4.000)", price: 4000 },
+      { label: "Extra Ayam (+Rp6.000)", price: 6000 }
     ];
     const MODULES_21 = [
-      "01 POS Kasir", "02 Komisi Aggregator", "03 KDS Dapur", "04 Stok Bahan", "05 Resep & HPP",
-      "06 CRM Pelanggan", "07 Pajak Resto", "08 Shift & Kas", "09 Promo Paket", "10 Ekspor CSV",
-      "11 Multi Cabang", "12 Diskon Campaign", "13 Driver Internal", "14 Meja / Antrean", "15 Supplier",
-      "16 Audit Log", "17 Aset & Grill", "18 Legal Halal/NIB", "19 Prediksi Stok AI", "20 Laporan Owner", "21 WhatsApp Struk"
+      "1. POS Kasir 58mm", "2. Antrean Otomatis", "3. Nama & Meja Pemesan", "4. Salinan Dapur/Kasir",
+      "5. RawBT Thermal Print", "6. Print Browser 58mm", "7. WhatsApp Struk", "8. Riwayat Transaksi",
+      "9. Filter Lunas/Belum", "10. Database Menu", "11. Paket Ramadan", "12. Backup JSON Menu",
+      "13. Stock Opname", "14. Laporan Omzet", "15. Reset Harian", "16. Kalkulator Komisi",
+      "17. Multi-User PIN", "18. Role Kasir", "19. Role Manager", "20. Role Owner", "21. Rekap Teks"
     ];
-    let CART = [], ORDER_FILTER = "ALL";
-    const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    let cart = [], activeRole = null, orderFilter = "ALL", lastReceiptText = "";
     const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
-    const line = (ch = "-") => ch.repeat(WIDTH);
-    const center = t => { const s = String(t || "").slice(0, WIDTH); return " ".repeat(Math.max(0, Math.floor((WIDTH - s.length) / 2))) + s; };
-    const lr = (l, r) => (l + r).length >= WIDTH ? (l + " " + r).slice(0, WIDTH) : l + " ".repeat(WIDTH - l.length - r.length) + r;
-    const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-    const readArr = k => { try { const x = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(x) ? x : []; } catch (_) { return []; } };
-    function getRolePins() { try { return { ...DEFAULT_PINS, ...(JSON.parse(localStorage.getItem(PINS_KEY) || "null") || {}) }; } catch (_) { return { ...DEFAULT_PINS }; } }
-    function loadPinInputs() { const p = getRolePins(); pinKasirSet.value = p.kasir; pinManagerSet.value = p.manager; pinOwnerSet.value = p.owner; }
-    function saveRolePins() {
-      const k = pinKasirSet.value.trim(), m = pinManagerSet.value.trim(), o = pinOwnerSet.value.trim();
-      if (k.length < 4 || m.length < 4 || o.length < 4) { pinSetStatus.textContent = "Semua PIN minimal 4 angka."; return; }
-      localStorage.setItem(PINS_KEY, JSON.stringify({ kasir: k, manager: m, owner: o }));
-      pinSetStatus.textContent = "PIN 3 user diperbarui.";
+    const padLine = (l, r) => { l = String(l || ""); r = String(r || ""); const sp = Math.max(1, WIDTH - l.length - r.length); return (l + " ".repeat(sp) + r).slice(0, WIDTH); };
+    const center = s => { s = String(s || ""); return s.length >= WIDTH ? s.slice(0, WIDTH) : " ".repeat(Math.floor((WIDTH - s.length) / 2)) + s; };
+    const wrapText = (s, w = WIDTH) => { const words = String(s || "").split(/\s+/).filter(Boolean), out = []; let line = ""; for (const word of words) { if (!line) line = word; else if ((line + " " + word).length <= w) line += " " + word; else { out.push(line); line = word; } } if (line) out.push(line); return out; };
+    const loadJson = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch { return fb; } };
+    const saveJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const getPins = () => ({ ...DEFAULT_PINS, ...loadJson(PINS_KEY, {}) });
+    const getAllMenu = () => [...DEFAULT_MENU, ...loadJson(CUSTOM_MENU_KEY, [])];
+    function getPinsForUi() { const p = getPins(); document.getElementById("pinKasirSet").value = p.kasir; document.getElementById("pinManagerSet").value = p.manager; document.getElementById("pinOwnerSet").value = p.owner; }
+    function saveRolePins() { const p = { kasir: document.getElementById("pinKasirSet").value.trim() || DEFAULT_PINS.kasir, manager: document.getElementById("pinManagerSet").value.trim() || DEFAULT_PINS.manager, owner: document.getElementById("pinOwnerSet").value.trim() || DEFAULT_PINS.owner }; saveJson(PINS_KEY, p); document.getElementById("pinSetStatus").textContent = "PIN 3 user tersimpan."; }
+    function loginUser() { const role = document.getElementById("loginRole").value, pin = document.getElementById("loginPin").value.trim(), pins = getPins(); if (pin !== pins[role]) { document.getElementById("loginStatus").textContent = "PIN salah untuk peran " + role + "."; return; } activeRole = role; sessionStorage.setItem(SESSION_ROLE_KEY, role); document.getElementById("loginPin").value = ""; applyRoleUi(); }
+    function logoutUser() { activeRole = null; sessionStorage.removeItem(SESSION_ROLE_KEY); applyRoleUi(); }
+    function applyRoleUi() {
+      const badge = document.getElementById("activeRoleBadge"), logoutBtn = document.getElementById("logoutBtn"), secPos = document.getElementById("secPos"), secMgr = document.getElementById("secManager"), secOwn = document.getElementById("secOwner"), fab = document.getElementById("fab21Btn");
+      secPos.classList.add("hidden"); secMgr.classList.add("hidden"); secOwn.classList.add("hidden"); fab.classList.add("hidden"); logoutBtn.classList.add("hidden");
+      if (!activeRole) { badge.textContent = "TERKUNCI"; document.getElementById("loginStatus").textContent = "Masukkan PIN sesuai peran Anda."; return; }
+      badge.textContent = activeRole.toUpperCase(); logoutBtn.classList.remove("hidden"); document.getElementById("loginStatus").textContent = "Login aktif sebagai " + activeRole.toUpperCase() + ".";
+      if (activeRole === "kasir") secPos.classList.remove("hidden");
+      else if (activeRole === "manager") { secPos.classList.remove("hidden"); secMgr.classList.remove("hidden"); }
+      else if (activeRole === "owner") { secPos.classList.remove("hidden"); secMgr.classList.remove("hidden"); secOwn.classList.remove("hidden"); fab.classList.remove("hidden"); getPinsForUi(); renderOwnerSales(); }
+      renderReceiptPreview();
     }
-    function applyRoleView(role) {
-      secPos.classList.add("hidden"); secManager.classList.add("hidden"); secOwner.classList.add("hidden"); fab21Btn.classList.add("hidden"); logoutBtn.classList.add("hidden");
-      if (!role) { activeRoleBadge.textContent = "TERKUNCI"; return; }
-      logoutBtn.classList.remove("hidden"); activeRoleBadge.textContent = role.toUpperCase();
-      if (role === "kasir") secPos.classList.remove("hidden");
-      if (role === "manager") { secPos.classList.remove("hidden"); secManager.classList.remove("hidden"); fab21Btn.classList.remove("hidden"); }
-      if (role === "owner") { secPos.classList.remove("hidden"); secManager.classList.remove("hidden"); secOwner.classList.remove("hidden"); fab21Btn.classList.remove("hidden"); loadPinInputs(); renderSalesOwner(); }
+    function initMenuSelectors() {
+      const cats = [...new Set(getAllMenu().map(m => m.cat))], catEl = document.getElementById("categorySelect"), prev = catEl.value;
+      catEl.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (cats.includes(prev)) catEl.value = prev;
+      const topEl = document.getElementById("toppingSelect");
+      topEl.innerHTML = TOPPINGS.map((t, i) => `<option value="${i}">${t.label}</option>`).join("");
+      populateMenuSelect();
     }
-    function loginUser() {
-      const role = loginRole.value, pin = loginPin.value.trim();
-      if (getRolePins()[role] !== pin) { loginStatus.textContent = "PIN salah."; return; }
-      sessionStorage.setItem(SESSION_ROLE_KEY, role); loginPin.value = ""; applyRoleView(role); loginStatus.textContent = `Aktif sebagai ${role.toUpperCase()}.`;
-    }
-    function logoutUser() { sessionStorage.removeItem(SESSION_ROLE_KEY); closeDrawer(); applyRoleView(null); loginStatus.textContent = "Sudah keluar."; }
-    function openDrawer() { drawer21.classList.add("open"); }
-    function closeDrawer() { drawer21.classList.remove("open"); }
-    fab21Btn.addEventListener("click", openDrawer);
-    closeDrawerBtn.addEventListener("click", closeDrawer);
-    drawer21.addEventListener("click", e => { if (e.target === drawer21) closeDrawer(); });
-    const getCustomMenus = () => readArr(CUSTOM_MENU_KEY);
-    const setCustomMenus = list => localStorage.setItem(CUSTOM_MENU_KEY, JSON.stringify(list));
-    const getMenuData = () => [...getCustomMenus(), ...DEFAULT_MENU];
-    function renderCustomMenuList() {
-      const list = getCustomMenus();
-      customMenuList.innerHTML = list.length ? list.map((m, i) => `<div class="data-row"><div><strong>${esc(m.name)}</strong><div class="meta">${esc(m.cat)} • ${rp(m.price)}</div></div><div class="row-actions"><button type="button" class="btn btn--amber btn--sm" onclick="editCustomMenuPrice(${i})">Edit</button><button type="button" class="btn btn--danger btn--sm" onclick="deleteCustomMenu(${i})">Hapus</button></div></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada menu tambahan.</span></div>`;
-    }
-    function saveNewMenu() {
-      const cat = newMenuCat.value, name = newMenuName.value.trim(), price = Math.max(0, Number(newMenuPrice.value || 0));
-      if (!name) { newMenuStatus.textContent = "Isi nama menu dulu."; return; }
-      const list = getCustomMenus(); list.unshift({ cat, name, price, kind: "none" }); setCustomMenus(list);
-      newMenuName.value = ""; newMenuPrice.value = ""; populateCategories(); categorySelect.value = cat; populateMenuSelect(); renderCustomMenuList();
-      newMenuStatus.textContent = `Tersimpan: ${name} (${rp(price)}).`;
-    }
-    function editCustomMenuPrice(i) { const list = getCustomMenus(); if (!list[i]) return; const v = prompt(`Harga baru "${list[i].name}":`, list[i].price); if (v === null) return; list[i].price = Math.max(0, Number(String(v).replace(/\D/g, "") || 0)); setCustomMenus(list); populateMenuSelect(); renderCustomMenuList(); }
-    function deleteCustomMenu(i) { const list = getCustomMenus(); list.splice(i, 1); setCustomMenus(list); populateCategories(); populateMenuSelect(); renderCustomMenuList(); }
-    function resetCustomMenus() { localStorage.removeItem(CUSTOM_MENU_KEY); populateCategories(); populateMenuSelect(); renderCustomMenuList(); }
-    function exportCustomMenus() { const t = JSON.stringify(getCustomMenus(), null, 2); menuBackupJson.value = t; navigator.clipboard?.writeText(t).catch(() => {}); backupStatus.textContent = "Diekspor & disalin."; }
-    function importCustomMenus() {
-      try {
-        const p = JSON.parse(menuBackupJson.value.trim()); if (!Array.isArray(p)) throw 0;
-        const clean = p.filter(x => x && typeof x.name === "string" && x.name.trim()).map(x => ({ cat: (x.cat || "Paket Ramadan").trim(), name: x.name.trim(), price: Math.max(0, Number(x.price || 0)), kind: x.kind || "none" }));
-        setCustomMenus(clean); populateCategories(); populateMenuSelect(); renderCustomMenuList(); backupStatus.textContent = `Impor ${clean.length} menu sukses.`;
-      } catch (_) { backupStatus.textContent = "JSON tidak valid."; }
-    }
-    function downloadMenuJson() { const b = new Blob([JSON.stringify(getCustomMenus(), null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = "buna-twins-menu.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u); }
-    function populateCategories() { const cats = [...new Set(getMenuData().map(m => m.cat))], cur = categorySelect.value; categorySelect.innerHTML = `<option value="ALL">Semua Kategori</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""); if ([...categorySelect.options].some(o => o.value === cur)) categorySelect.value = cur; }
-    function populateMenuSelect() { const cat = categorySelect.value, list = getMenuData().map((m, idx) => ({ ...m, idx })).filter(m => cat === "ALL" || m.cat === cat); menuSelect.innerHTML = list.map(m => `<option value="${m.idx}">${esc(m.name)} — ${rp(m.price)}</option>`).join(""); syncVariantOptions(); }
-    function syncVariantOptions() {
-      const item = getMenuData()[Number(menuSelect.value || 0)];
-      const map = { mie: ["Kuah Merah", "Kuah Rempah", "Kuah Ladahitam", "Kuah BBQ"], steak: ["Grill", "Crispy"], dimsum_kuah: ["Kuah Merah", "Kuah Rempah"], dimsum_bakar: ["Sauce Brown", "Sauce Blackpaper", "Sauce Barbeque", "Sauce Lava", "Sauce Mentai", "Sauce Cheese"], bakso_iga: ["Sauce Mild", "Sauce Spicy"] };
-      const opts = (item && map[item.kind]) || ["-"];
-      variantSelect.innerHTML = opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
-    }
-    function populateToppings() { toppingSelect.innerHTML = TOPPINGS.map((t, i) => `<option value="${i}">${esc(t.name)}${t.price ? " (" + rp(t.price) + ")" : ""}</option>`).join(""); }
+    function populateMenuSelect() { const cat = document.getElementById("categorySelect").value, items = getAllMenu().filter(m => m.cat === cat), menuEl = document.getElementById("menuSelect"); menuEl.innerHTML = items.map((m, i) => `<option value="${i}">${m.name} (${rp(m.price)})</option>`).join(""); syncVariantOptions(); }
+    function syncVariantOptions() { const cat = document.getElementById("categorySelect").value, idx = Number(document.getElementById("menuSelect").value || 0), item = getAllMenu().filter(m => m.cat === cat)[idx], list = VARIANTS[item?.kind || "none"] || ["-"]; document.getElementById("variantSelect").innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join(""); }
     function addMenuToCart() {
-      const item = getMenuData()[Number(menuSelect.value || 0)]; if (!item) return;
-      const lvlText = item.kind === "mie" && levelSelect.selectedIndex > 0 ? levelSelect.options[levelSelect.selectedIndex].text.split(" ").slice(0, 2).join(" ") : "";
-      const lvlFee = item.kind === "mie" ? Number(levelSelect.value || 0) : 0;
-      const top = TOPPINGS[Number(toppingSelect.value || 0)] || { name: "Tanpa Toping", price: 0 };
-      const qty = Math.max(1, Number(addQty.value || 1));
-      const tags = [variantSelect.value !== "-" ? variantSelect.value : "", lvlText, top.price > 0 ? top.name : ""].filter(Boolean);
-      CART.push({ name: item.name, variantText: tags.join(" / "), price: item.price + lvlFee + top.price, qty, note: addNote.value.trim() });
-      addQty.value = 1; toppingSelect.value = 0; addNote.value = ""; renderCart(); renderReceiptPreview();
+      const cat = document.getElementById("categorySelect").value, idx = Number(document.getElementById("menuSelect").value || 0), item = getAllMenu().filter(m => m.cat === cat)[idx];
+      if (!item) return;
+      const variant = document.getElementById("variantSelect").value, lvlEl = document.getElementById("levelSelect"), lvlText = lvlEl.options[lvlEl.selectedIndex].text.split(" ")[0] + " " + (lvlEl.options[lvlEl.selectedIndex].text.includes("Lv") ? lvlEl.options[lvlEl.selectedIndex].text.split(" ")[1] : ""), lvlFee = Number(lvlEl.value || 0);
+      const top = TOPPINGS[Number(document.getElementById("toppingSelect").value || 0)] || TOPPINGS[0], qty = Math.max(1, Number(document.getElementById("addQty").value || 1)), note = document.getElementById("addNote").value.trim();
+      const unitPrice = item.price + lvlFee + top.price;
+      cart.push({ name: item.name, variant, level: lvlText.startsWith("Lv") ? lvlText : "", topping: top.price > 0 ? top.label.split(" (")[0] : "", note, qty, unitPrice, subtotal: qty * unitPrice });
+      document.getElementById("addNote").value = ""; renderCart(); renderReceiptPreview();
     }
-    function removeCartItem(i) { CART.splice(i, 1); renderCart(); renderReceiptPreview(); }
-    function clearCart() { CART = []; renderCart(); renderReceiptPreview(); }
-    function renderCart() { cartList.innerHTML = CART.length ? CART.map((it, i) => `<div class="data-row"><div><strong>${it.qty}x ${esc(it.name)}</strong><div class="meta">${rp(it.qty * it.price)}${it.variantText ? " • " + esc(it.variantText) : ""}${it.note ? " • " + esc(it.note) : ""}</div></div><button type="button" class="btn btn--dark btn--sm" onclick="removeCartItem(${i})">Hapus</button></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada menu dipilih.</span></div>`; }
-    function getOrderPayload() { const subtotal = CART.reduce((s, it) => s + it.qty * it.price, 0), discount = Math.max(0, Number(orderDiscount.value || 0)); return { queueNo: (queueNo.value || "A-01").trim(), copyType: copyType.value, payMethod: payMethod.value, payStatus: payStatus.value, date: new Date().toLocaleString("id-ID", { hour12: false }), items: CART, subtotal, discount, total: Math.max(0, subtotal - discount) }; }
-    function buildReceipt58() {
-      const o = getOrderPayload(), rows = [center("MHG & KING'S CHICKEN STEAK"), center("BUNA TWINS"), center("SALINAN: " + o.copyType), line("="), lr("Antrean: " + o.queueNo, o.payMethod), lr("Status: " + o.payStatus, o.date.slice(11, 16)), line("-")];
-      if (!o.items.length) rows.push(center("(Kosong)")); else o.items.forEach(it => { rows.push(lr(`${it.qty}x ${it.name}`, rp(it.qty * it.price))); if (it.variantText) rows.push(("  " + it.variantText).slice(0, WIDTH)); if (it.note) rows.push(("  * " + it.note).slice(0, WIDTH)); });
-      rows.push(line("-")); if (o.discount > 0) { rows.push(lr("Subtotal", rp(o.subtotal))); rows.push(lr("Diskon", "-" + rp(o.discount))); }
-      rows.push(lr("TOTAL", rp(o.total))); rows.push(line("=")); rows.push(center("Terima kasih")); return rows.join("\n");
+    function removeCartItem(i) { cart.splice(i, 1); renderCart(); renderReceiptPreview(); }
+    function clearCart() { cart = []; renderCart(); renderReceiptPreview(); }
+    function renderCart() { const el = document.getElementById("cartList"); if (!cart.length) { el.innerHTML = `<div class="data-row"><span class="meta">Belum ada item di pesanan.</span></div>`; return; } el.innerHTML = cart.map((c, i) => `<div class="data-row"><div><strong>${c.qty}x ${c.name}</strong><div class="meta">${[c.variant !== "-" ? c.variant : "", c.level, c.topping, c.note ? "Catatan: " + c.note : ""].filter(Boolean).join(" / ")}</div></div><div class="row-actions"><strong>${rp(c.subtotal)}</strong><button class="btn btn--danger btn--sm" type="button" onclick="removeCartItem(${i})">Hapus</button></div></div>`).join(""); }
+    function buildReceiptText(overrideOrder = null) {
+      const o = overrideOrder || {
+        queue: document.getElementById("queueNo").value.trim() || "A-01",
+        customer: document.getElementById("customerName").value.trim() || "-",
+        tableNo: document.getElementById("tableNo").value.trim() || "-",
+        copyType: document.getElementById("copyType").value,
+        payMethod: document.getElementById("payMethod").value,
+        payStatus: document.getElementById("payStatus").value,
+        discount: Math.max(0, Number(document.getElementById("orderDiscount").value || 0)),
+        items: cart
+      };
+      const subtotal = (o.items || []).reduce((s, x) => s + Number(x.subtotal || 0), 0), total = Math.max(0, subtotal - Number(o.discount || 0)), lines = [];
+      lines.push(center("MHG & KING'S CHICKEN STEAK"), center("BUNA TWINS"), center("SALINAN: " + o.copyType), "=".repeat(WIDTH));
+      lines.push(padLine("Antrean: " + o.queue, o.payMethod), padLine("Status: " + o.payStatus, rp(total)));
+      wrapText("Nama: " + o.customer).forEach(l => lines.push(l));
+      wrapText("Meja: " + o.tableNo).forEach(l => lines.push(l));
+      lines.push("-".repeat(WIDTH));
+      for (const it of (o.items || [])) {
+        lines.push(padLine(`${it.qty}x ${it.name}`, rp(it.subtotal)));
+        const detail = [it.variant !== "-" ? it.variant : "", it.level, it.topping].filter(Boolean).join(" / ");
+        if (detail) wrapText("  " + detail).forEach(l => lines.push(l));
+        if (it.note) wrapText("  Catatan: " + it.note).forEach(l => lines.push(l));
+      }
+      lines.push("-".repeat(WIDTH));
+      if (o.discount > 0) lines.push(padLine("DISKON", "-" + rp(o.discount)));
+      lines.push(padLine("TOTAL", rp(total)), "=".repeat(WIDTH), center("Terima kasih"));
+      return lines.join("\n");
     }
-    const btReceiptText = document.getElementById("bt-receipt-text"), btReceiptStatus = document.getElementById("bt-receipt-status");
-    function renderReceiptPreview() { btReceiptText.textContent = buildReceipt58(); }
+    function renderReceiptPreview() { lastReceiptText = buildReceiptText(); document.getElementById("bt-receipt-text").textContent = lastReceiptText; }
+    function nextQueueNo(cur) { const m = String(cur || "A-01").match(/^([A-Za-z-]+)(\d+)$/); return m ? m[1] + String(Number(m[2]) + 1).padStart(m[2].length, "0") : "A-01"; }
     function recordSaleOrder() {
-      const o = getOrderPayload(); if (!o.items.length) { btReceiptStatus.textContent = "Tambahkan menu dulu."; return; }
-      const log = readArr(SALES_LOG_KEY);
-      log.unshift({ id: "ORD-" + Date.now(), day: todayKey(), time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), queueNo: o.queueNo, payMethod: o.payMethod, payStatus: o.payStatus, subtotal: o.subtotal, total: o.total, summary: o.items.map(x => `${x.qty}x ${x.name}`).join(", "), receiptText: buildReceipt58() });
-      localStorage.setItem(SALES_LOG_KEY, JSON.stringify(log));
-      const m = o.queueNo.match(/^([A-Za-z]-?)(\d+)$/); if (m) queueNo.value = m[1] + String(Number(m[2]) + 1).padStart(m[2].length, "0");
-      orderDiscount.value = 0; payStatus.value = "LUNAS"; clearCart(); renderOrderHistory(); renderSalesOwner(); btReceiptStatus.textContent = `Antrean ${o.queueNo} (${o.payStatus}) tersimpan.`;
+      if (!cart.length) { document.getElementById("bt-receipt-status").textContent = "Tambahkan minimal 1 menu dulu."; return; }
+      const order = { id: "ORD-" + Date.now(), time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), date: new Date().toISOString().slice(0, 10), queue: document.getElementById("queueNo").value.trim() || "A-01", customer: document.getElementById("customerName").value.trim() || "-", tableNo: document.getElementById("tableNo").value.trim() || "-", copyType: document.getElementById("copyType").value, payMethod: document.getElementById("payMethod").value, payStatus: document.getElementById("payStatus").value, discount: Math.max(0, Number(document.getElementById("orderDiscount").value || 0)), items: JSON.parse(JSON.stringify(cart)) };
+      order.total = Math.max(0, order.items.reduce((s, x) => s + x.subtotal, 0) - order.discount);
+      const logs = loadJson(SALES_LOG_KEY, []); logs.unshift(order); saveJson(SALES_LOG_KEY, logs);
+      lastReceiptText = buildReceiptText(order); document.getElementById("bt-receipt-text").textContent = lastReceiptText;
+      document.getElementById("queueNo").value = nextQueueNo(order.queue);
+      document.getElementById("customerName").value = ""; document.getElementById("tableNo").value = ""; document.getElementById("orderDiscount").value = 0;
+      cart = []; renderCart(); renderOrderHistory(); if (activeRole === "owner") renderOwnerSales();
+      document.getElementById("bt-receipt-status").textContent = `Antrean ${order.queue} (${order.customer}) tersimpan.`;
     }
-    function setOrderFilter(mode) { ORDER_FILTER = mode; renderOrderHistory(); }
-    function toggleOrderPaid(id) {
-      const log = readArr(SALES_LOG_KEY), i = log.findIndex(x => x.id === id); if (i === -1) return;
-      log[i].payStatus = log[i].payStatus === "LUNAS" ? "BELUM BAYAR" : "LUNAS";
-      localStorage.setItem(SALES_LOG_KEY, JSON.stringify(log)); renderOrderHistory(); renderSalesOwner();
-      orderHistoryStatus.textContent = `Antrean ${log[i].queueNo} -> ${log[i].payStatus}.`;
-    }
-    function reloadReceiptFromHistory(id) {
-      const it = readArr(SALES_LOG_KEY).find(x => x.id === id); if (!it) return;
-      btReceiptText.textContent = it.receiptText || buildReceipt58();
-      btReceiptStatus.textContent = `Struk antrean ${it.queueNo} (${it.payStatus}).`;
-      btReceiptText.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    function deleteOrderHistory(id) {
-      localStorage.setItem(SALES_LOG_KEY, JSON.stringify(readArr(SALES_LOG_KEY).filter(x => x.id !== id)));
-      renderOrderHistory(); renderSalesOwner();
-    }
-    function renderOrderHistory() {
-      const rows = readArr(SALES_LOG_KEY).filter(x => x.day === todayKey() && (ORDER_FILTER === "ALL" || (ORDER_FILTER === "UNPAID" ? x.payStatus !== "LUNAS" : x.payStatus === "LUNAS")));
-      orderHistoryList.innerHTML = rows.length ? rows.map(r => {
-        const paid = r.payStatus === "LUNAS";
-        return `<div class="data-row"><div><strong>${esc(r.queueNo)} • ${rp(r.total)}</strong><span class="badge">${paid ? "LUNAS" : "BELUM BAYAR"}</span><div class="meta">${esc(r.payMethod)} • ${esc(r.time)} • ${esc(r.summary)}</div></div><div class="row-actions"><button type="button" class="btn btn--sm" onclick="toggleOrderPaid('${esc(r.id)}')">${paid ? "Pending" : "Tandai Lunas"}</button><button type="button" class="btn btn--dark btn--sm" onclick="reloadReceiptFromHistory('${esc(r.id)}')">Cek Struk</button><button type="button" class="btn btn--danger btn--sm" onclick="deleteOrderHistory('${esc(r.id)}')">Hapus</button></div></div>`;
-      }).join("") : `<div class="data-row"><span class="meta">Belum ada antrean pada filter ini.</span></div>`;
-    }
-        function getNormalizedWA() { let p = waPhone.value.replace(/\D/g, ""); return p.startsWith("0") ? "62" + p.slice(1) : p; }
-    async function sendWA(mode = "default") {
-      const text = buildReceipt58();
-      if (mode === "share" && navigator.share) { try { await navigator.share({ text }); waStatus.textContent = "Pilih WA atau WA Bisnis."; return; } catch (e) { if (e && e.name === "AbortError") return; } }
-      const p = getNormalizedWA(); if (!p) { waStatus.textContent = "Isi nomor WA dulu atau pakai Pilih WA / WA Bisnis."; return; }
-      const url = `https://wa.me/${p}?text=${encodeURIComponent(text)}`;
-      if (!window.open(url, "_blank", "noopener,noreferrer")) location.href = url;
-      waStatus.textContent = "Membuka WhatsApp...";
-    }
-    async function copyForWABusiness() {
-      const text = buildReceipt58();
-      try { await navigator.clipboard.writeText(text); } catch (_) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-      const p = getNormalizedWA();
-      waStatus.textContent = p ? `Struk disalin. Buka WA Business lalu cari ${p} dan tempel.` : "Struk disalin. Buka WA Business lalu tempel.";
-    }
-    async function btCopyReceipt() { const t = buildReceipt58(); renderReceiptPreview(); try { await navigator.clipboard.writeText(t); } catch (_) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } btReceiptStatus.textContent = "Struk 58mm tersalin."; }
+    async function btCopyReceipt() { const txt = lastReceiptText || buildReceiptText(); try { await navigator.clipboard.writeText(txt); document.getElementById("bt-receipt-status").textContent = "Struk 58mm tersalin."; } catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); document.getElementById("bt-receipt-status").textContent = "Struk 58mm tersalin."; } }
     function btPrintReceipt() { renderReceiptPreview(); window.print(); }
-    function btSendRawBT() { const t = buildReceipt58() + "\n\n\n"; renderReceiptPreview(); location.href = "rawbt:base64," + btoa(unescape(encodeURIComponent(t))); }
-    function renderStockOpname() {
-      const list = readArr(STOCK_OPNAME_KEY);
-      soList.innerHTML = list.length ? list.map((it, i) => { const d = Number(it.actual) - Number(it.system); return `<div class="data-row"><div><strong>${esc(it.item)}</strong> (${esc(it.unit)})<div class="meta">${esc(it.time)} • Sistem: ${it.system} | Fisik: ${it.actual} | Selisih: <strong>${d === 0 ? "0" : (d > 0 ? "+" + d : d)}</strong>${it.note ? " • " + esc(it.note) : ""}</div></div><button type="button" class="btn btn--danger btn--sm" onclick="deleteStockOpname(${i})">Hapus</button></div>`; }).join("") : `<div class="data-row"><span class="meta">Belum ada opname.</span></div>`;
+    function btSendRawBT() { const txt = lastReceiptText || buildReceiptText(); window.location.href = "rawbt:" + encodeURIComponent(txt); document.getElementById("bt-receipt-status").textContent = "Mengirim ke RawBT..."; }
+    function normalizePhone(raw) { let d = String(raw || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); return d; }
+    function sendWA(mode) { const txt = encodeURIComponent(lastReceiptText || buildReceiptText()), phone = normalizePhone(document.getElementById("waPhone").value); if (mode === "share" && navigator.share) { navigator.share({ text: lastReceiptText || buildReceiptText() }).catch(() => {}); return; } window.open(phone ? `https://wa.me/${phone}?text=${txt}` : `https://wa.me/?text=${txt}`, "_blank"); }
+    async function copyForWABusiness() { await btCopyReceipt(); document.getElementById("waStatus").textContent = "Teks tersalin. Buka WA Bisnis lalu tempel."; }
+    function setOrderFilter(f) { orderFilter = f; renderOrderHistory(); }
+    function toggleOrderPaid(id) { const logs = loadJson(SALES_LOG_KEY, []).map(o => o.id === id ? { ...o, payStatus: o.payStatus === "LUNAS" ? "BELUM BAYAR" : "LUNAS" } : o); saveJson(SALES_LOG_KEY, logs); renderOrderHistory(); if (activeRole === "owner") renderOwnerSales(); }
+    function reprintOrder(id) { const o = loadJson(SALES_LOG_KEY, []).find(x => x.id === id); if (!o) return; lastReceiptText = buildReceiptText(o); document.getElementById("bt-receipt-text").textContent = lastReceiptText; btSendRawBT(); }
+    function renderOrderHistory() {
+      const logs = loadJson(SALES_LOG_KEY, []).filter(o => orderFilter === "ALL" ? true : orderFilter === "PAID" ? o.payStatus === "LUNAS" : o.payStatus !== "LUNAS");
+      const el = document.getElementById("orderHistoryList"); document.getElementById("orderHistoryStatus").textContent = `Menampilkan ${logs.length} transaksi.`;
+      if (!logs.length) { el.innerHTML = `<div class="data-row"><span class="meta">Belum ada transaksi.</span></div>`; return; }
+      el.innerHTML = logs.slice(0, 30).map(o => `<div class="data-row"><div><strong>${o.queue} • ${o.customer || "-"}</strong> <span class="badge">${o.payStatus}</span><div class="meta">Meja: ${o.tableNo || "-"} • ${o.time} • ${o.payMethod} • ${rp(o.total)}</div></div><div class="row-actions"><button class="btn btn--sm" type="button" onclick="reprintOrder('${o.id}')">RawBT</button><button class="btn btn--dark btn--sm" type="button" onclick="toggleOrderPaid('${o.id}')">Ubah Status</button></div></div>`).join("");
     }
-    function saveStockOpname() { const item = soItem.value.trim(); if (!item) { soStatus.textContent = "Isi nama item."; return; } const list = readArr(STOCK_OPNAME_KEY); list.unshift({ item, unit: soUnit.value.trim() || "Pcs", system: Number(soSystem.value || 0), actual: Number(soActual.value || 0), note: soNote.value.trim(), time: new Date().toLocaleString("id-ID", { hour12: false }) }); localStorage.setItem(STOCK_OPNAME_KEY, JSON.stringify(list)); soItem.value = ""; soNote.value = ""; renderStockOpname(); soStatus.textContent = "Tersimpan."; }
-    function deleteStockOpname(i) { const list = readArr(STOCK_OPNAME_KEY); list.splice(i, 1); localStorage.setItem(STOCK_OPNAME_KEY, JSON.stringify(list)); renderStockOpname(); }
+    function saveNewMenu() { const cat = document.getElementById("newMenuCat").value, name = document.getElementById("newMenuName").value.trim(), price = Number(document.getElementById("newMenuPrice").value || 0); if (!name || price <= 0) { document.getElementById("newMenuStatus").textContent = "Isi nama dan harga valid."; return; } const list = loadJson(CUSTOM_MENU_KEY, []); list.push({ cat, name, price, kind: "none" }); saveJson(CUSTOM_MENU_KEY, list); document.getElementById("newMenuName").value = ""; document.getElementById("newMenuPrice").value = ""; initMenuSelectors(); renderCustomMenus(); document.getElementById("newMenuStatus").textContent = "Menu tambahan tersimpan."; }
+    function deleteCustomMenu(i) { const list = loadJson(CUSTOM_MENU_KEY, []); list.splice(i, 1); saveJson(CUSTOM_MENU_KEY, list); initMenuSelectors(); renderCustomMenus(); }
+    function resetCustomMenus() { localStorage.removeItem(CUSTOM_MENU_KEY); initMenuSelectors(); renderCustomMenus(); document.getElementById("newMenuStatus").textContent = "Menu tambahan direset."; }
+    function renderCustomMenus() { const list = loadJson(CUSTOM_MENU_KEY, []), el = document.getElementById("customMenuList"); el.innerHTML = list.length ? list.map((m, i) => `<div class="data-row"><div><strong>${m.name}</strong> <span class="meta">(${m.cat} • ${rp(m.price)})</span></div><button class="btn btn--danger btn--sm" type="button" onclick="deleteCustomMenu(${i})">Hapus</button></div>`).join("") : `<div class="data-row"><span class="meta">Tidak ada menu tambahan.</span></div>`; }
+    function exportCustomMenus() { document.getElementById("menuBackupJson").value = JSON.stringify(loadJson(CUSTOM_MENU_KEY, []), null, 2); document.getElementById("backupStatus").textContent = "JSON diekspor."; }
+    function importCustomMenus() { try { const arr = JSON.parse(document.getElementById("menuBackupJson").value); if (!Array.isArray(arr)) throw 0; saveJson(CUSTOM_MENU_KEY, arr); initMenuSelectors(); renderCustomMenus(); document.getElementById("backupStatus").textContent = "JSON diimpor."; } catch { document.getElementById("backupStatus").textContent = "Format JSON tidak valid."; } }
+    function downloadMenuJson() { const blob = new Blob([JSON.stringify(loadJson(CUSTOM_MENU_KEY, []), null, 2)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "buna-twins-menu.json"; a.click(); }
+    function saveStockOpname() { const item = document.getElementById("soItem").value.trim(), unit = document.getElementById("soUnit").value.trim() || "Pcs", sys = Number(document.getElementById("soSystem").value || 0), act = Number(document.getElementById("soActual").value || 0), note = document.getElementById("soNote").value.trim(); if (!item) return; const list = loadJson(STOCK_OPNAME_KEY, []); list.unshift({ item, unit, sys, act, diff: act - sys, note, time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) }); saveJson(STOCK_OPNAME_KEY, list); renderStockOpname(); document.getElementById("soStatus").textContent = "Stock opname tersimpan."; }
     function clearStockOpname() { localStorage.removeItem(STOCK_OPNAME_KEY); renderStockOpname(); }
-    function renderSalesOwner() {
-      const rows = readArr(SALES_LOG_KEY).filter(x => x.day === todayKey());
-      const paidTotal = rows.filter(x => x.payStatus === "LUNAS").reduce((s, x) => s + Number(x.total || 0), 0);
-      const unpaidTotal = rows.filter(x => x.payStatus !== "LUNAS").reduce((s, x) => s + Number(x.total || 0), 0);
-      statCount.textContent = rows.length; statNet.textContent = rp(paidTotal); statUnpaid.textContent = rp(unpaidTotal);
-      salesList.innerHTML = rows.length ? rows.map(r => `<div class="data-row"><div><strong>${esc(r.queueNo)} • ${rp(r.total)}</strong><span class="badge">${esc(r.payStatus || "LUNAS")}</span><div class="meta">${esc(r.payMethod)} • ${esc(r.time)} • ${esc(r.summary)}</div></div></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada transaksi hari ini.</span></div>`;
-    }
-    function exportSalesText() { const rows = readArr(SALES_LOG_KEY).filter(x => x.day === todayKey()); const t = `REKAP (${todayKey()})\n` + rows.map(r => `- [${r.time}] ${r.queueNo} (${r.payStatus || "LUNAS"} / ${r.payMethod}): ${rp(r.total)} | ${r.summary}`).join("\n"); navigator.clipboard?.writeText(t).catch(() => {}); ownerSalesStatus.textContent = "Rekap disalin."; }
-    function clearTodaySales() { localStorage.setItem(SALES_LOG_KEY, JSON.stringify(readArr(SALES_LOG_KEY).filter(x => x.day !== todayKey()))); renderOrderHistory(); renderSalesOwner(); ownerSalesStatus.textContent = "Omzet hari ini direset."; }
-    function calcNet() { const g = Number(grossPrice.value || 0), p = Number(commPct.value || 0), d = Number(promoDisc.value || 0), fee = Math.round((g * p) / 100); netResult.innerHTML = `<strong>${esc(platform.value)}</strong> — Komisi: ${rp(fee)} | Diskon: ${rp(d)} | <strong>Bersih: ${rp(g - fee - d)}</strong>`; }
-    function renderModules() { modulesList.innerHTML = MODULES_21.map((name, i) => { const k = "bt_mod_note_" + i; return `<div class="mod-item"><div class="mod-top"><span>${esc(name)}</span><span class="badge">Ready</span></div><input type="text" placeholder="Catatan..." value="${esc(localStorage.getItem(k) || "")}" oninput="localStorage.setItem('${k}',this.value)"></div>`; }).join(""); }
-    populateCategories(); populateMenuSelect(); populateToppings(); renderCustomMenuList(); renderCart(); renderReceiptPreview(); renderOrderHistory(); renderStockOpname(); renderSalesOwner(); renderModules(); applyRoleView(sessionStorage.getItem(SESSION_ROLE_KEY));
+    function renderStockOpname() { const list = loadJson(STOCK_OPNAME_KEY, []), el = document.getElementById("soList"); el.innerHTML = list.length ? list.slice(0, 20).map(x => `<div class="data-row"><div><strong>${x.item}</strong> <span class="meta">(${x.time})</span><div class="meta">Sistem: ${x.sys} • Fisik: ${x.act} • Selisih: ${x.diff} ${x.unit}${x.note ? " • " + x.note : ""}</div></div></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada riwayat opname.</span></div>`; }
+    function renderOwnerSales() { const today = new Date().toISOString().slice(0, 10), logs = loadJson(SALES_LOG_KEY, []).filter(o => o.date === today), paid = logs.filter(o => o.payStatus === "LUNAS").reduce((s, o) => s + o.total, 0), unpaid = logs.filter(o => o.payStatus !== "LUNAS").reduce((s, o) => s + o.total, 0); document.getElementById("statCount").textContent = logs.length; document.getElementById("statNet").textContent = rp(paid); document.getElementById("statUnpaid").textContent = rp(unpaid); document.getElementById("salesList").innerHTML = logs.length ? logs.map(o => `<div class="data-row"><div><strong>${o.queue} • ${o.customer || "-"}</strong> <span class="meta">(${o.time} • Meja ${o.tableNo || "-"})</span></div><strong>${rp(o.total)}</strong></div>`).join("") : `<div class="data-row"><span class="meta">Belum ada transaksi hari ini.</span></div>`; }
+    async function exportSalesText() { const today = new Date().toISOString().slice(0, 10), logs = loadJson(SALES_LOG_KEY, []).filter(o => o.date === today), paid = logs.filter(o => o.payStatus === "LUNAS").reduce((s, o) => s + o.total, 0), txt = `Rekap ${today}\nTransaksi: ${logs.length}\nOmzet Lunas: ${rp(paid)}`; try { await navigator.clipboard.writeText(txt); } catch {} document.getElementById("ownerSalesStatus").textContent = "Rekap omzet disalin."; }
+    function clearTodaySales() { const today = new Date().toISOString().slice(0, 10), rest = loadJson(SALES_LOG_KEY, []).filter(o => o.date !== today); saveJson(SALES_LOG_KEY, rest); renderOwnerSales(); renderOrderHistory(); document.getElementById("ownerSalesStatus").textContent = "Omzet hari ini direset."; }
+    function calcNet() { const p = document.getElementById("platform").value, g = Number(document.getElementById("grossPrice").value || 0), pct = Number(document.getElementById("commPct").value || 0), disc = Number(document.getElementById("promoDisc").value || 0), net = Math.max(0, g - (g * pct / 100) - disc); document.getElementById("netResult").textContent = `${p}: estimasi bersih diterima ${rp(net)}.`; }
+    function initModulesDrawer() { document.getElementById("modulesList").innerHTML = MODULES_21.map(m => `<div class="mod-item"><div class="mod-top"><span>${m}</span><span class="badge">Aktif</span></div></div>`).join(""); document.getElementById("fab21Btn").onclick = () => document.getElementById("drawer21").classList.add("open"); document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("drawer21").classList.remove("open"); }
+    initMenuSelectors(); initModulesDrawer(); renderCart(); renderCustomMenus(); renderStockOpname(); renderOrderHistory(); renderReceiptPreview();
+    const savedRole = sessionStorage.getItem(SESSION_ROLE_KEY); if (savedRole) { activeRole = savedRole; applyRoleUi(); }
   </script>
 </body>
 </html>
