@@ -26,7 +26,6 @@
     .card h2 { margin: 0 0 10px; font-size: 17px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 4px; color: #374151; }
     input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-    input[readonly] { background: #f1f5f9; color: #334155; }
     textarea { min-height: 80px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
     .btn { width: 100%; margin-top: 10px; padding: 11px 14px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: #15803d; }
     .btn--purple { background: #6d28d9; }
@@ -102,16 +101,14 @@
           <div><label for="queueNo">No. Antrean</label><input id="queueNo" type="text" value="A-01"></div>
           <div><label for="copyType">Salinan</label><select id="copyType" onchange="renderReceiptPreview()"><option value="DAPUR / KASIR" selected>Dapur &amp; Kasir</option><option value="DAPUR">Dapur</option><option value="KASIR">Kasir</option></select></div>
         </div>
-        <div class="grid-2">
-          <div><label for="customerName">Nama Pemesan</label><input id="customerName" type="text" placeholder="Contoh: Budi / Tamu" oninput="renderReceiptPreview()"></div>
-          <div>
-            <label for="tableNo">No. Meja</label>
-            <input id="tableNo" type="text" placeholder="Contoh: M-04 / Take away" oninput="renderReceiptPreview()">
-            <div class="row-actions" style="margin-top:4px;">
-              <button class="btn btn--dark btn--sm" type="button" onclick="setTakeaway()">Take away</button>
-              <button class="btn btn--amber btn--sm" type="button" onclick="clearTableNo()">No. Meja</button>
-            </div>
-          </div>
+        <label for="customerName">Nama Pemesan</label><input id="customerName" type="text" placeholder="Contoh: Budi / Tamu" oninput="renderReceiptPreview()">
+        <label for="tableNo">No. Meja / Area (Bebas Diisi)</label>
+        <input id="tableNo" type="text" placeholder="Contoh: Meja Atas 4 / Bawah 2 / Take away" oninput="renderReceiptPreview()">
+        <div class="row-actions" style="margin-top:6px;">
+          <button class="btn btn--dark btn--sm" type="button" onclick="setTakeaway()">Take away</button>
+          <button class="btn btn--blue btn--sm" type="button" onclick="setAreaTable('Meja Atas')">Meja Atas</button>
+          <button class="btn btn--purple btn--sm" type="button" onclick="setAreaTable('Meja Bawah')">Meja Bawah</button>
+          <button class="btn btn--amber btn--sm" type="button" onclick="clearTableNo()">Kosongkan</button>
         </div>
         <div class="grid-2">
           <div><label for="categorySelect">Kategori</label><select id="categorySelect" onchange="populateMenuSelect()"></select></div>
@@ -125,7 +122,7 @@
           <div><label for="toppingSelect">Toping Tambahan</label><select id="toppingSelect"></select></div>
           <div><label for="addQty">Jumlah</label><input id="addQty" type="number" value="1" min="1"></div>
         </div>
-        <label for="addNote">Catatan Dapur</label><input id="addNote" type="text" placeholder="Contoh: Pisah kuah, kurang es">
+        <label for="addNote">Catatan Dapur</label><input id="addNote" type="text" placeholder="Contoh: Grill / Crispy, Mild / Spicy">
         <div class="grid-2">
           <button class="btn btn--maroon" type="button" onclick="addMenuToCart()">+ Tambah ke Pesanan</button>
           <button class="btn btn--dark" type="button" onclick="clearCart()">Reset Pesanan</button>
@@ -147,7 +144,6 @@
           <div id="bt-receipt-status" class="status-text"></div>
         </div>
       </div>
-
       <div class="card">
         <h2>WhatsApp Struk Pelanggan</h2>
         <label for="waPhone">Nomor WhatsApp Pelanggan (08xxx)</label><input id="waPhone" type="tel" placeholder="Contoh: 081234567890">
@@ -179,11 +175,12 @@
         <div id="shiftArchiveListKasir" class="data-list"></div>
       </div>
     </div>
+
     <div id="secManager" class="hidden">
       <div class="card card--amber">
         <h2>Database Menu / Paket Ramadan &amp; Backup HP</h2>
         <div class="grid-2">
-          <div><label for="newMenuCat">Kategori</label><select id="newMenuCat"><option value="Paket Ramadan">Paket Ramadan</option><option value="Mie Hotplate">Mie Hotplate</option><option value="Steak">Steak</option><option value="Dimsum">Dimsum</option><option value="Bakso &amp; Kuah">Bakso &amp; Kuah</option><option value="Makanan &amp; Cemilan">Makanan &amp; Cemilan</option><option value="Minuman">Minuman</option></select></div>
+          <div><label for="newMenuCat">Kategori</label><select id="newMenuCat"><option value="Paket Ramadan">Paket Ramadan</option><option value="Makanan & Cemilan">Makanan &amp; Cemilan</option><option value="Bakso">Bakso</option><option value="Dimsum">Dimsum</option><option value="Mie Hotplate">Mie Hotplate</option><option value="Steak">Steak</option><option value="Fizz Drink">Fizz Drink</option><option value="Minuman Non Soda">Minuman Non Soda</option><option value="Kopi">Kopi</option><option value="Matcha">Matcha</option><option value="Buna Tea">Buna Tea</option><option value="Sparkling">Sparkling</option></select></div>
           <div><label for="newMenuPrice">Harga (Rp)</label><input id="newMenuPrice" type="number" min="0" placeholder="Contoh: 25000"></div>
         </div>
         <label for="newMenuName">Nama Menu / Paket Baru</label><input id="newMenuName" type="text" placeholder="Contoh: Paket Bukber Twins">
@@ -289,31 +286,7 @@
     const WIDTH = 32, CUSTOM_MENU_KEY = "bt_custom_menu_v1", SALES_LOG_KEY = "bt_sales_log_v1", SHIFT_ARCHIVE_KEY = "bt_shift_archive_v1", STOCK_OPNAME_KEY = "bt_stock_opname_v1", PINS_KEY = "bt_role_pins_v1", SESSION_ROLE_KEY = "bt_active_role_v1";
     const DEFAULT_PINS = { kasir: "1111", manager: "2222", owner: "9999" };
     const DEFAULT_MENU = [
-      { cat: "Mie Hotplate", name: "Mie Original", price: 11000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Pangsit Basah", price: 14000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Bakso", price: 15000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Sosis", price: 15000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Keju", price: 15000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Telur", price: 16000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Ayam Crispy", price: 17000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Mozarella", price: 17000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Dimsum", price: 20000, kind: "mie" },
-      { cat: "Mie Hotplate", name: "Mie Kekian", price: 20000, kind: "mie" },
-      { cat: "Steak", name: "Steak Brown Sauce", price: 20000, kind: "steak" },
-      { cat: "Steak", name: "Steak Barbeque Sauce", price: 23000, kind: "steak" },
-      { cat: "Steak", name: "Steak Blackpaper Sauce", price: 23000, kind: "steak" },
-      { cat: "Steak", name: "Steak Lava Sauce", price: 24000, kind: "steak" },
-      { cat: "Steak", name: "Steak Mentai Sauce", price: 24000, kind: "steak" },
-      { cat: "Steak", name: "Steak Cheese Sauce", price: 25000, kind: "steak" },
-      { cat: "Dimsum", name: "Dimsum Bakar", price: 10000, kind: "dimsum_bakar" },
-      { cat: "Dimsum", name: "Dimsum Ori", price: 15000, kind: "none" },
-      { cat: "Dimsum", name: "Dimsum Mentai", price: 20000, kind: "none" },
-      { cat: "Dimsum", name: "Dimsum Lava", price: 20000, kind: "none" },
-      { cat: "Dimsum", name: "Dimsum Kuah Merah", price: 18000, kind: "kuah" },
-      { cat: "Bakso & Kuah", name: "Bakso Kuah Ori", price: 14000, kind: "kuah" },
-      { cat: "Bakso & Kuah", name: "Bakso Kuah Merah", price: 16000, kind: "kuah" },
-      { cat: "Makanan & Cemilan", name: "Kentang Goreng", price: 12000, kind: "none" },
-      { cat: "Makanan & Cemilan", name: "Cireng Isi", price: 12000, kind: "none" },
+      // Menu Makanan (foto 1)
       { cat: "Makanan & Cemilan", name: "Nasi", price: 5000, kind: "none" },
       { cat: "Makanan & Cemilan", name: "Sosis bakar", price: 12000, kind: "none" },
       { cat: "Makanan & Cemilan", name: "Pangsit basah kuah merah", price: 12000, kind: "kuah" },
@@ -323,22 +296,98 @@
       { cat: "Makanan & Cemilan", name: "Kekian goreng", price: 20000, kind: "none" },
       { cat: "Makanan & Cemilan", name: "Mix platter", price: 25000, kind: "none" },
       { cat: "Makanan & Cemilan", name: "Fire chicken wings", price: 25000, kind: "none" },
-      { cat: "Minuman", name: "Es Teh Manis", price: 5000, kind: "none" },
-      { cat: "Minuman", name: "Kopi Buna Twins", price: 15000, kind: "none" },
-      { cat: "Minuman", name: "Sparkling Apple", price: 15000, kind: "none" }
+      // Bakso (foto 2)
+      { cat: "Bakso", name: "Bakso lumer mentai", price: 12000, kind: "none" },
+      { cat: "Bakso", name: "Bakso bakar", price: 12000, kind: "none" },
+      { cat: "Bakso", name: "Steak bakso iga", price: 20000, kind: "bakso_steak" },
+      { cat: "Bakso", name: "Beranak dalam kuah", price: 25000, kind: "kuah" },
+      // Dimsum (foto 3)
+      { cat: "Dimsum", name: "Dimsum bakar", price: 10000, kind: "dimsum_bakar" },
+      { cat: "Dimsum", name: "Dimsum ori", price: 15000, kind: "none" },
+      { cat: "Dimsum", name: "Dimsum mentai", price: 20000, kind: "none" },
+      { cat: "Dimsum", name: "Dimsum lava", price: 20000, kind: "none" },
+      { cat: "Dimsum", name: "Dimsum kuah merah", price: 20000, kind: "dimsum_kuah" },
+      { cat: "Dimsum", name: "Dimsum kuah creamy", price: 23000, kind: "dimsum_kuah" },
+      { cat: "Dimsum", name: "Dimsum mentai keju", price: 25000, kind: "none" },
+      { cat: "Dimsum", name: "Dimsum goreng", price: 25000, kind: "none" },
+      // Mie Hotplate (foto 4)
+      { cat: "Mie Hotplate", name: "Original", price: 11000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Pangsit Basah", price: 14000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Bakso", price: 15000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Sosis", price: 15000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Keju", price: 15000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Telur", price: 16000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Ayam crispy", price: 17000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Mozarella", price: 17000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Dimsum", price: 20000, kind: "mie" },
+      { cat: "Mie Hotplate", name: "Kekian", price: 20000, kind: "mie" },
+      // Steak (foto 5)
+      { cat: "Steak", name: "Brown sauce", price: 20000, kind: "steak" },
+      { cat: "Steak", name: "Barbeque sauce", price: 23000, kind: "steak" },
+      { cat: "Steak", name: "Blackpaper sauce", price: 23000, kind: "steak" },
+      { cat: "Steak", name: "Lava sauce", price: 24000, kind: "steak" },
+      { cat: "Steak", name: "Mentai sauce", price: 24000, kind: "steak" },
+      { cat: "Steak", name: "Cheese sauce", price: 25000, kind: "steak" },
+      // Fizz Drink (foto 6)
+      { cat: "Fizz Drink", name: "Rainbow", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Sweety", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Blue blood", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Melon squash", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Summer happy", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Lychee red squash", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Orange sky", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Fruity funny", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Blue lagon", price: 12000, kind: "none" },
+      { cat: "Fizz Drink", name: "Orang squash", price: 12000, kind: "none" },
+      // Minuman Non Soda (foto 6)
+      { cat: "Minuman Non Soda", name: "Mineral", price: 5000, kind: "none" },
+      { cat: "Minuman Non Soda", name: "Teh pucuk", price: 6000, kind: "none" },
+      { cat: "Minuman Non Soda", name: "Es jeruk", price: 7000, kind: "none" },
+      { cat: "Minuman Non Soda", name: "Es coklat", price: 10000, kind: "none" },
+      { cat: "Minuman Non Soda", name: "Thai tea", price: 15000, kind: "none" },
+      // Kopi (foto 6)
+      { cat: "Kopi", name: "Hot kopi", price: 7000, kind: "none" },
+      { cat: "Kopi", name: "Kopi gula aren", price: 12000, kind: "none" },
+      { cat: "Kopi", name: "Kopi buna twins", price: 15000, kind: "none" },
+      { cat: "Kopi", name: "Strawberry latte", price: 25000, kind: "none" },
+      // Matcha (foto 6)
+      { cat: "Matcha", name: "Matcha latte", price: 17000, kind: "none" },
+      { cat: "Matcha", name: "Strawberry matcha", price: 23000, kind: "none" },
+      { cat: "Matcha", name: "Blueberry matcha", price: 23000, kind: "none" },
+      // Buna Tea (foto 7)
+      { cat: "Buna Tea", name: "Teh tawar/panas", price: 5000, kind: "none" },
+      { cat: "Buna Tea", name: "Teh manis panas", price: 7000, kind: "none" },
+      { cat: "Buna Tea", name: "Es teh solo", price: 7000, kind: "none" },
+      { cat: "Buna Tea", name: "Es jasmin tea", price: 8000, kind: "none" },
+      { cat: "Buna Tea", name: "Es lemon tea", price: 8000, kind: "none" },
+      { cat: "Buna Tea", name: "Es apple tea", price: 10000, kind: "none" },
+      { cat: "Buna Tea", name: "Es Lychee tea", price: 10000, kind: "none" },
+      { cat: "Buna Tea", name: "Es mango tea", price: 10000, kind: "none" },
+      // Sparkling (foto 7)
+      { cat: "Sparkling", name: "Sparkling apple", price: 15000, kind: "none" },
+      { cat: "Sparkling", name: "Sparkling lychee", price: 15000, kind: "none" },
+      { cat: "Sparkling", name: "Sparkling mango", price: 15000, kind: "none" }
     ];
     const VARIANTS = {
-      mie: ["Kuah Ori", "Kuah Merah", "Kuah Rempah", "Goreng / Nyemek"],
-      steak: ["Hotplate Standar", "Extra Sauce"],
-      dimsum_bakar: ["Saus Pedas Manis", "Mentai"],
-      kuah: ["Kuah Ori", "Kuah Merah"],
+      mie: ["Kuah Merah", "Kuah Rempah", "Kuah Ladahitam", "Kuah BBQ"],
+      steak: ["Grill", "Crispy"],
+      bakso_steak: ["Mild", "Spicy"],
+      dimsum_bakar: ["Brown (+12k)", "Blackpaper (+12k)", "Barbeque (+12k)", "Lava (+12k)", "Mentai (+12k)", "Cheese (+12k)"],
+      dimsum_kuah: ["Merah", "Rempah"],
+      kuah: ["Kuah Merah", "Kuah Ori"],
       none: ["-"]
     };
     const TOPPINGS = [
       { label: "Tanpa Toping", price: 0 },
-      { label: "Extra Keju (+Rp3.000)", price: 3000 },
-      { label: "Extra Telur (+Rp4.000)", price: 4000 },
-      { label: "Extra Ayam (+Rp6.000)", price: 6000 }
+      { label: "Pangsit Basah (+Rp3.000)", price: 3000 },
+      { label: "Bakso (+Rp4.000)", price: 4000 },
+      { label: "Sosis (+Rp4.000)", price: 4000 },
+      { label: "Keju (+Rp4.000)", price: 4000 },
+      { label: "Telur (+Rp5.000)", price: 5000 },
+      { label: "Ayam Crispy (+Rp6.000)", price: 6000 },
+      { label: "Mozarella (+Rp6.000)", price: 6000 },
+      { label: "Dimsum (+Rp9.000)", price: 9000 },
+      { label: "Kekian Goreng (+Rp9.000)", price: 9000 }
     ];
     const MODULES_21 = [
       "1. POS Kasir 58mm", "2. Antrean Otomatis", "3. Nama & Meja Pemesan", "4. Salinan Dapur/Kasir",
@@ -371,8 +420,9 @@
       else if (activeRole === "owner") { secPos.classList.remove("hidden"); secMgr.classList.remove("hidden"); secOwn.classList.remove("hidden"); fab.classList.remove("hidden"); getPinsForUi(); renderOwnerSales(); renderShiftArchive(); }
       renderReceiptPreview();
     }
-    function setTakeaway() { const el = document.getElementById("tableNo"); el.value = "Take away"; el.readOnly = true; renderReceiptPreview(); }
-    function clearTableNo() { const el = document.getElementById("tableNo"); el.readOnly = false; if (el.value === "Take away") el.value = ""; el.focus(); renderReceiptPreview(); }
+    function setTakeaway() { const el = document.getElementById("tableNo"); el.value = "Take away"; el.focus(); renderReceiptPreview(); }
+    function setAreaTable(area) { const el = document.getElementById("tableNo"); const cur = el.value.trim(); if (!cur || cur === "Take away" || cur === "Meja Atas" || cur === "Meja Bawah") el.value = area + " "; else if (!cur.toLowerCase().startsWith(area.toLowerCase())) el.value = area + " - " + cur; el.focus(); renderReceiptPreview(); }
+    function clearTableNo() { const el = document.getElementById("tableNo"); el.value = ""; el.focus(); renderReceiptPreview(); }
     function initMenuSelectors() {
       const cats = [...new Set(getAllMenu().map(m => m.cat))], catEl = document.getElementById("categorySelect"), prev = catEl.value;
       catEl.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
@@ -434,7 +484,7 @@
       lastReceiptText = buildReceiptText(order); document.getElementById("bt-receipt-text").textContent = lastReceiptText;
       document.getElementById("queueNo").value = nextQueueNo(order.queue);
       document.getElementById("customerName").value = "";
-      const tblEl = document.getElementById("tableNo"); tblEl.value = ""; tblEl.readOnly = false;
+      document.getElementById("tableNo").value = "";
       document.getElementById("orderDiscount").value = 0;
       cart = []; renderCart(); renderOrderHistory(); if (activeRole === "owner") renderOwnerSales();
       document.getElementById("bt-receipt-status").textContent = `Antrean ${order.queue} (${order.customer}) tersimpan.`;
@@ -478,7 +528,7 @@
       archive.unshift({ date: today, closedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), count: todayLogs.length, paidTotal, orders: todayLogs });
       saveJson(SHIFT_ARCHIVE_KEY, archive);
       saveJson(SALES_LOG_KEY, allLogs.filter(o => o.date !== today));
-      const tblEl = document.getElementById("tableNo"); tblEl.value = ""; tblEl.readOnly = false;
+      document.getElementById("tableNo").value = "";
       document.getElementById("queueNo").value = "A-01";
       renderOwnerSales(); renderOrderHistory(); renderShiftArchive(); renderReceiptPreview();
       setShiftStatus(`Tutup kasir ${today} selesai. Antrean balik ke A-01.`);
