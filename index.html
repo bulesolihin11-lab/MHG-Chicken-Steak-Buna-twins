@@ -150,7 +150,7 @@
     }
     .textarea { min-height: 58px; resize: vertical; }
 
-    /* Kategori utama multi-baris (4 tombol utama) */
+    /* Kategori utama multi-baris ke bawah */
     .cat-bar {
       display: flex;
       flex-wrap: wrap;
@@ -177,24 +177,26 @@
       border-color: var(--brand);
     }
 
-    /* Sub-filter minuman (hanya muncul saat tab Minuman aktif) */
-    .drink-subbar {
+    /* Sub-tombol multi-baris ke bawah (Steak / Bakso / Minuman) */
+    .sub-bar {
       display: none;
       flex-wrap: wrap;
       gap: 6px;
       padding: 4px 0 8px;
     }
-    .drink-subbar.show { display: flex; }
+    .sub-bar.show { display: flex; }
     .sub-btn {
       flex: 1 1 calc(50% - 6px);
+      min-width: 120px;
       border: 1px solid #99f6e4;
       background: #f0fdfa;
       color: #0f766e;
       border-radius: 9px;
-      padding: 6px 8px;
+      padding: 7px 8px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      text-align: center;
     }
     .sub-btn.active {
       background: var(--accent);
@@ -382,7 +384,7 @@
   <header class="topbar">
     <div class="brand-box">
       <h1>POS Kasir — Buna Twins</h1>
-      <small id="shiftInfo">Mode Demo / Lokal • Siap Kasir</small>
+      <small id="shiftInfo">Mode Lokal (HP Ini) • Siap Kasir</small>
     </div>
     <div class="topbar-actions">
       <span class="badge-role" id="roleBadge">Role: Kasir</span>
@@ -409,10 +411,10 @@
               <small id="menuCountLabel" style="color:var(--muted);font-weight:600;"></small>
             </div>
             <div class="search-row">
-              <input class="input" id="searchMenu" type="search" placeholder="Cari menu (mie, steak, dimsum, fizz, kopi...)" />
+              <input class="input" id="searchMenu" type="search" placeholder="Cari menu (mie, steak grill, crispy, bakso, fizz...)" />
             </div>
             <div class="cat-bar" id="categoryBar"></div>
-            <div class="drink-subbar" id="drinkSubBar"></div>
+            <div class="sub-bar" id="subCatBar"></div>
             <div class="menu-grid" id="menuGrid"></div>
           </div>
         </div>
@@ -440,7 +442,7 @@
 
             <div class="form-grid-2" style="margin-top:6px;">
               <div class="field">
-                <label for="variantSelect">Varian / Kuah / Sauce</label>
+                <label for="variantSelect">Varian / Kuah / Saji</label>
                 <select class="select" id="variantSelect"></select>
               </div>
               <div class="field">
@@ -459,8 +461,8 @@
                 <input class="input" id="addQty" type="number" min="1" value="1" />
               </div>
               <div class="field">
-                <label for="addNote">Catatan Item</label>
-                <input class="input" id="addNote" type="text" placeholder="Cth: pisah kuah" />
+                <label for="addNote">Catatan Dapur / Item</label>
+                <input class="input" id="addNote" type="text" placeholder="Cth: pisah kuah / saus" />
               </div>
             </div>
 
@@ -528,7 +530,7 @@
     <section class="panel" id="panel-queue">
       <div class="card">
         <div class="card-title">
-          <span>Daftar Antrean Aktif &amp; Lunas</span>
+          <span>Daftar Antrean Aktif</span>
           <button class="btn btn-sm" id="btnRefreshQueue" type="button">Refresh</button>
         </div>
         <div class="queue-grid" id="queueList"></div>
@@ -580,7 +582,7 @@
       <div class="card">
         <div class="card-title"><span>Backup &amp; Demo / Portofolio</span></div>
         <p style="margin:0 0 8px;color:var(--muted);font-size:12px;">
-          Data tersimpan di <code>localStorage</code> HP ini (tidak otomatis sinkron antar-HP sebelum database cloud dipasang).
+          Data tersimpan di <code>localStorage</code> HP ini (belum sinkron otomatis antar-HP sebelum database cloud dipasang).
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <button class="btn btn-primary" id="btnExportJson" type="button">Export Backup JSON</button>
@@ -663,7 +665,6 @@
     const PINS = { kasir: '1111', manager: '2222', owner: '9999' };
     const FALLBACK_LOGO = './1796833454104.jpg';
 
-    // Toping tambahan sesuai daftar menu Mie Hotplate Gachoor
     const TOPPINGS = [
       { name: 'Tanpa Toping', price: 0 },
       { name: 'Pangsit Basah', price: 3000 },
@@ -677,7 +678,6 @@
       { name: 'Kekian Goreng', price: 9000 }
     ];
 
-    // Level sesuai daftar menu (Lv 1-2 gratis, Lv 3-5 ada biaya, plus opsi es/non-pedas)
     const LEVELS = [
       { label: 'Level 0', price: 0 },
       { label: 'Lv 1', price: 0 },
@@ -689,14 +689,46 @@
       { label: 'Normal Ice', price: 0 }
     ];
 
-    // Urutan kategori utama: 1. Mie Gacor, 2. Steak, 3. Cemilan & Dimsum, 4. Minuman
-    const MAIN_CATEGORIES = ['Mie Gacor', 'Steak', 'Cemilan & Dimsum', 'Minuman'];
+    const MAIN_CATEGORIES = ['Mie Gacor', 'Steak', 'Bakso', 'Cemilan & Dimsum', 'Minuman'];
 
-    // Sub-filter minuman (tiap item hanya punya 1 subCat agar tidak dobel)
-    const DRINK_SUBCATEGORIES = ['Semua', 'Fizz Drink', 'Tea & Sparkling', 'Kopi & Matcha', 'Non Soda'];
+    const SUB_FILTERS = {
+      Steak: ['Semua Steak', 'Steak Grill', 'Steak Crispy'],
+      Bakso: ['Semua Bakso', 'Bakso Lumer & Bakar', 'Bakso Iga & Beranak'],
+      Minuman: ['Semua Minuman', 'Fizz Drink', 'Tea & Sparkling', 'Kopi & Matcha', 'Non Soda']
+    };
+
+    const STEAK_SAUCES = [
+      { key: 'brown', label: 'Brown Sauce', price: 20000, img: './img/steak-hotplate.jpg' },
+      { key: 'bbq', label: 'Barbeque Sauce', price: 23000, img: './img/steak-hotplate.jpg' },
+      { key: 'bp', label: 'Blackpaper Sauce', price: 23000, img: './img/steak-hotplate.jpg' },
+      { key: 'lava', label: 'Lava Sauce', price: 24000, img: './img/steak-hotplate.jpg' },
+      { key: 'mentai', label: 'Mentai Sauce', price: 24000, img: './img/steak-hotplate.jpg' },
+      { key: 'cheese', label: 'Cheese Sauce', price: 25000, img: './img/steak-hotplate.jpg' }
+    ];
+
+    const STEAK_ITEMS = [
+      ...STEAK_SAUCES.map(s => ({
+        id: `stk-grill-${s.key}`,
+        name: `Steak GRILL — ${s.label}`,
+        cat: 'Steak',
+        subCat: 'Steak Grill',
+        price: s.price,
+        img: s.img,
+        variants: ['Hotplate', 'Piring', 'Pisah Saus']
+      })),
+      ...STEAK_SAUCES.map(s => ({
+        id: `stk-crispy-${s.key}`,
+        name: `Steak CRISPY — ${s.label}`,
+        cat: 'Steak',
+        subCat: 'Steak Crispy',
+        price: s.price,
+        img: s.img,
+        variants: ['Hotplate', 'Piring', 'Pisah Saus']
+      }))
+    ];
 
     const MENU_ITEMS = [
-      // 1. MIE GACOR (Mie Hotplate Buna Twins)
+      // 1. MIE GACOR
       { id: 'mie-orig', name: 'Mie Hotplate Original', cat: 'Mie Gacor', price: 11000, img: './img/mie-original.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-pangsit', name: 'Mie Hotplate Pangsit Basah', cat: 'Mie Gacor', price: 14000, img: './img/mie-pangsit.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-bakso', name: 'Mie Hotplate Bakso', cat: 'Mie Gacor', price: 15000, img: './img/mie-bakso.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
@@ -708,17 +740,16 @@
       { id: 'mie-dimsum', name: 'Mie Hotplate Dimsum', cat: 'Mie Gacor', price: 20000, img: './img/mie-dimsum.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-kekian', name: 'Mie Hotplate Kekian', cat: 'Mie Gacor', price: 20000, img: './img/mie-kekian.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
 
-      // 2. STEAK (Pilihan Sauce Steak + Steak Bakso Iga & Beranak)
-      { id: 'stk-brown', name: 'Steak Brown Sauce', cat: 'Steak', price: 20000, img: './img/steak-hotplate.jpg', variants: ['Grill', 'Crispy'] },
-      { id: 'stk-bbq', name: 'Steak Barbeque Sauce', cat: 'Steak', price: 23000, img: './img/steak-hotplate.jpg', variants: ['Grill', 'Crispy'] },
-      { id: 'stk-bp', name: 'Steak Blackpaper Sauce', cat: 'Steak', price: 23000, img: './img/steak-hotplate.jpg', variants: ['Grill', 'Crispy'] },
-      { id: 'stk-lava', name: 'Steak Lava Sauce', cat: 'Steak', price: 24000, img: './img/steak-hotplate.jpg', variants: ['Grill', 'Crispy'] },
-      { id: 'stk-mentai', name: 'Steak Mentai Sauce', cat: 'Steak', price: 24000, img: './img/steak-hotplate.jpg', variants: ['Grill', 'Crispy'] },
-      { id: 'stk-cheese', name: 'Steak Cheese Sauce', cat: 'Steak', price: 25000, img: './img/steak-hotplate.jpg', variants: ['Grill', 'Crispy'] },
-      { id: 'stk-bakso-iga', name: 'Steak Bakso Iga', cat: 'Steak', price: 20000, img: './img/steak-bakso-iga.jpg', variants: ['Mild', 'Spicy'] },
-      { id: 'bakso-beranak', name: 'Bakso Beranak dalam Kuah', cat: 'Steak', price: 25000, img: './img/bakso-beranak.jpg', variants: ['Mild', 'Spicy'] },
+      // 2. STEAK (GRILL & CRISPY TERPISAH)
+      ...STEAK_ITEMS,
 
-      // 3. CEMILAN & DIMSUM (Makanan + Bakso Cemilan + Dimsum)
+      // 3. BAKSO (TERPISAH DARI STEAK)
+      { id: 'bks-lumer', name: 'Bakso Lumer Mentai', cat: 'Bakso', subCat: 'Bakso Lumer & Bakar', price: 12000, img: './img/bakso-lumer.jpg', variants: ['Mentai'] },
+      { id: 'bks-bakar', name: 'Bakso Bakar', cat: 'Bakso', subCat: 'Bakso Lumer & Bakar', price: 12000, img: './img/bakso-bakar.jpg', variants: ['Manis Pedas', 'Pedas'] },
+      { id: 'bks-steak-iga', name: 'Steak Bakso Iga', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 20000, img: './img/steak-bakso-iga.jpg', variants: ['Mild', 'Spicy'] },
+      { id: 'bks-beranak', name: 'Bakso Beranak dalam Kuah', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 25000, img: './img/bakso-beranak.jpg', variants: ['Mild', 'Spicy'] },
+
+      // 4. CEMILAN & DIMSUM
       { id: 'mkn-nasi', name: 'Nasi', cat: 'Cemilan & Dimsum', price: 5000, img: './img/nasi.jpg', variants: ['Porsi'] },
       { id: 'mkn-sosis-bakar', name: 'Sosis Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/sosis-bakar.jpg', variants: ['Original', 'Pedas'] },
       { id: 'mkn-pangsit-merah', name: 'Pangsit Basah Kuah Merah', cat: 'Cemilan & Dimsum', price: 12000, img: './img/pangsit-basah.jpg', variants: ['Kuah Merah'] },
@@ -728,8 +759,6 @@
       { id: 'mkn-kekian-goreng', name: 'Kekian Goreng', cat: 'Cemilan & Dimsum', price: 20000, img: './img/kekian-goreng.jpg', variants: ['Original'] },
       { id: 'mkn-mix-platter', name: 'Mix Platter', cat: 'Cemilan & Dimsum', price: 25000, img: './img/mix-platter.jpg', variants: ['Original'] },
       { id: 'mkn-wings', name: 'Fire Chicken Wings', cat: 'Cemilan & Dimsum', price: 25000, img: './img/fire-chicken-wings.jpg', variants: ['Spicy'] },
-      { id: 'bks-lumer', name: 'Bakso Lumer Mentai', cat: 'Cemilan & Dimsum', price: 12000, img: './img/bakso-lumer.jpg', variants: ['Mentai'] },
-      { id: 'bks-bakar', name: 'Bakso Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/bakso-bakar.jpg', variants: ['Manis Pedas'] },
       { id: 'dms-bakar', name: 'Dimsum Bakar', cat: 'Cemilan & Dimsum', price: 10000, img: './img/dimsum-bakar.jpg', variants: ['Original'] },
       { id: 'dms-ori', name: 'Dimsum Ori', cat: 'Cemilan & Dimsum', price: 15000, img: './img/dimsum-ori.jpg', variants: ['Kukus'] },
       { id: 'dms-mentai', name: 'Dimsum Mentai', cat: 'Cemilan & Dimsum', price: 20000, img: './img/dimsum-mentai.jpg', variants: ['Mentai'] },
@@ -740,8 +769,7 @@
       { id: 'dms-goreng', name: 'Dimsum Goreng', cat: 'Cemilan & Dimsum', price: 25000, img: './img/dimsum-goreng.jpg', variants: ['Goreng'] },
       { id: 'dms-sauce-bakar', name: 'Sauce Dimsum Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/dimsum-bakar.jpg', variants: ['Brown', 'Blackpaper', 'Barbeque', 'Lava', 'Mentai', 'Cheese'] },
 
-      // 4. MINUMAN (Dipisah tegas & anti-dobel via subCat)
-      // 4a. Fizz Drink
+      // 5. MINUMAN (ANTI-DOBEL)
       { id: 'fz-rainbow', name: 'Fizz Rainbow', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-rainbow.jpg', variants: ['Regular'] },
       { id: 'fz-sweety', name: 'Fizz Sweety', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-sweety.jpg', variants: ['Regular'] },
       { id: 'fz-blue-blood', name: 'Fizz Blue Blood', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-blue-blood.jpg', variants: ['Regular'] },
@@ -753,7 +781,6 @@
       { id: 'fz-blue-lagon', name: 'Fizz Blue Lagon', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-blue-lagon.jpg', variants: ['Regular'] },
       { id: 'fz-orang-squash', name: 'Fizz Orang Squash', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-orang.jpg', variants: ['Regular'] },
 
-      // 4b. Tea & Sparkling
       { id: 'tea-tawar', name: 'Teh Tawar/Panas', cat: 'Minuman', subCat: 'Tea & Sparkling', price: 5000, img: './img/teh-panas.jpg', variants: ['Panas', 'Tawar'] },
       { id: 'tea-manis', name: 'Teh Manis Panas', cat: 'Minuman', subCat: 'Tea & Sparkling', price: 7000, img: './img/teh-manis.jpg', variants: ['Panas'] },
       { id: 'tea-solo', name: 'Es Teh Solo', cat: 'Minuman', subCat: 'Tea & Sparkling', price: 7000, img: './img/es-teh-solo.jpg', variants: ['Es'] },
@@ -766,7 +793,6 @@
       { id: 'spk-lychee', name: 'Sparkling Lychee', cat: 'Minuman', subCat: 'Tea & Sparkling', price: 15000, img: './img/sparkling-lychee.jpg', variants: ['Regular'] },
       { id: 'spk-mango', name: 'Sparkling Mango', cat: 'Minuman', subCat: 'Tea & Sparkling', price: 15000, img: './img/sparkling-mango.jpg', variants: ['Regular'] },
 
-      // 4c. Kopi & Matcha
       { id: 'kpi-hot', name: 'Hot Kopi', cat: 'Minuman', subCat: 'Kopi & Matcha', price: 7000, img: './img/hot-kopi.jpg', variants: ['Hot'] },
       { id: 'kpi-aren', name: 'Kopi Gula Aren', cat: 'Minuman', subCat: 'Kopi & Matcha', price: 12000, img: './img/kopi-aren.jpg', variants: ['Ice', 'Hot'] },
       { id: 'kpi-bt', name: 'Kopi Buna Twins', cat: 'Minuman', subCat: 'Kopi & Matcha', price: 15000, img: './img/kopi-buna-twins.jpg', variants: ['Ice', 'Hot'] },
@@ -775,7 +801,6 @@
       { id: 'mch-st', name: 'Strawberry Matcha', cat: 'Minuman', subCat: 'Kopi & Matcha', price: 23000, img: './img/strawberry-matcha.jpg', variants: ['Ice'] },
       { id: 'mch-bb', name: 'Blueberry Matcha', cat: 'Minuman', subCat: 'Kopi & Matcha', price: 23000, img: './img/blueberry-matcha.jpg', variants: ['Ice'] },
 
-      // 4d. Non Soda
       { id: 'ns-mineral', name: 'Mineral', cat: 'Minuman', subCat: 'Non Soda', price: 5000, img: './img/mineral.jpg', variants: ['Botol'] },
       { id: 'ns-pucuk', name: 'Teh Pucuk', cat: 'Minuman', subCat: 'Non Soda', price: 6000, img: './img/teh-pucuk.jpg', variants: ['Dingin'] },
       { id: 'ns-jeruk', name: 'Es Jeruk', cat: 'Minuman', subCat: 'Non Soda', price: 7000, img: './img/es-jeruk.jpg', variants: ['Es'] },
@@ -806,7 +831,7 @@
     let state = {
       role: 'kasir',
       category: 'Mie Gacor',
-      drinkSubCat: 'Semua',
+      subCat: 'Semua',
       search: '',
       selectedMenuId: MENU_ITEMS[0].id,
       cart: [],
@@ -857,7 +882,6 @@
       varSel.selectedIndex = 0;
     }
 
-    // Reset otomatis form (toping, level, jumlah, catatan, varian) — Nama Kasir dipertahankan
     function resetItemForm(keepSelectedMenu = true) {
       document.getElementById('toppingSelect').selectedIndex = 0;
       document.getElementById('levelSelect').selectedIndex = 0;
@@ -891,29 +915,31 @@
       bar.querySelectorAll('.cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.category = btn.dataset.cat;
-          if (state.category !== 'Minuman') state.drinkSubCat = 'Semua';
+          const opts = SUB_FILTERS[state.category];
+          state.subCat = opts ? opts[0] : 'Semua';
           renderCategories();
-          renderDrinkSubBar();
+          renderSubCatBar();
           renderMenu();
         });
       });
     }
 
-    function renderDrinkSubBar() {
-      const subBar = document.getElementById('drinkSubBar');
-      const isDrink = state.category === 'Minuman';
-      subBar.classList.toggle('show', isDrink);
-      if (!isDrink) {
-        subBar.innerHTML = '';
+    function renderSubCatBar() {
+      const bar = document.getElementById('subCatBar');
+      const opts = SUB_FILTERS[state.category];
+      if (!opts) {
+        bar.classList.remove('show');
+        bar.innerHTML = '';
         return;
       }
-      subBar.innerHTML = DRINK_SUBCATEGORIES.map(sub =>
-        `<button class="sub-btn ${state.drinkSubCat === sub ? 'active' : ''}" data-sub="${sub}" type="button">${sub}</button>`
+      bar.classList.add('show');
+      bar.innerHTML = opts.map(sub =>
+        `<button class="sub-btn ${state.subCat === sub ? 'active' : ''}" data-sub="${sub}" type="button">${sub}</button>`
       ).join('');
-      subBar.querySelectorAll('.sub-btn').forEach(btn => {
+      bar.querySelectorAll('.sub-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.drinkSubCat = btn.dataset.sub;
-          renderDrinkSubBar();
+          state.subCat = btn.dataset.sub;
+          renderSubCatBar();
           renderMenu();
         });
       });
@@ -922,11 +948,16 @@
     function renderMenu() {
       const q = state.search.trim().toLowerCase();
       const filtered = MENU_ITEMS.filter(m => {
-        const matchCat = m.cat === state.category;
-        const matchSub = state.category !== 'Minuman' || state.drinkSubCat === 'Semua' || m.subCat === state.drinkSubCat;
-        const matchQ = !q || m.name.toLowerCase().includes(q) || (m.subCat || m.cat).toLowerCase().includes(q);
-        return (q ? matchQ : (matchCat && matchSub));
+        if (q) {
+          return m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q) || (m.subCat || '').toLowerCase().includes(q);
+        }
+        if (m.cat !== state.category) return false;
+        if (SUB_FILTERS[state.category] && !state.subCat.startsWith('Semua')) {
+          return m.subCat === state.subCat;
+        }
+        return true;
       });
+
       document.getElementById('menuCountLabel').textContent = `${filtered.length} menu`;
       const grid = document.getElementById('menuGrid');
       grid.innerHTML = filtered.map(m => {
@@ -1081,7 +1112,7 @@
         '--------------------------------'
       ];
       order.items.forEach(it => {
-        lines.push(`${it.qty}x ${it.name} (${it.variant})`);
+        lines.push(`${it.qty}x ${it.name} [${it.variant}]`);
         lines.push(`   ${it.topping}, ${it.level} = ${fmtRp(it.unitPrice * it.qty)}`);
         if (it.note) lines.push(`   Catatan: ${it.note}`);
       });
@@ -1124,7 +1155,7 @@
           </div>
           <small style="color:var(--muted);">${q.time} • Kasir: ${q.kasir} • ${q.orderType}</small>
           <div style="margin:6px 0;font-size:12px;">
-            ${q.items.map(i => `• ${i.qty}x ${i.name} (${i.topping}, ${i.level})`).join('<br>')}
+            ${q.items.map(i => `• ${i.qty}x ${i.name} [${i.variant}] (${i.topping}, ${i.level})`).join('<br>')}
           </div>
           <div style="font-weight:800;color:var(--brand);margin-bottom:6px;">Total: ${fmtRp(q.total)}</div>
           <div style="display:flex;gap:6px;">
@@ -1368,7 +1399,7 @@
       document.getElementById('outletNoteInput').value = state.settings.footerNote;
       resetItemForm(true);
       renderCategories();
-      renderDrinkSubBar();
+      renderSubCatBar();
       renderMenu();
       renderCart();
       renderQueue();
