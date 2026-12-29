@@ -432,6 +432,24 @@
 
     <!-- PANEL 1: KASIR -->
     <section class="panel active" id="panel-pos">
+      <!-- PALING ATAS DI ATAS DAFTAR MENU: NAMA KASIR & PELANGGAN -->
+      <div class="card">
+        <div class="card-title">
+          <span>Identitas Kasir &amp; Pelanggan</span>
+          <button class="btn btn-sm" id="btnResetForm" type="button">Reset Form</button>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="kasirName">Nama Kasir (bertahan)</label>
+            <input class="input" id="kasirName" type="text" placeholder="Contoh: Admin Shift 1" />
+          </div>
+          <div class="field">
+            <label for="customerName">Nama / Meja Pelanggan</label>
+            <input class="input" id="customerName" type="text" placeholder="Opsional (cth: Meja 04 / Budi)" />
+          </div>
+        </div>
+      </div>
+
       <div class="grid-pos">
         <div>
           <div class="card">
@@ -448,24 +466,6 @@
           </div>
         </div>
         <div id="cartSection">
-          <!-- KARTU PALING ATAS: NAMA KASIR & PELANGGAN -->
-          <div class="card">
-            <div class="card-title">
-              <span>Identitas Kasir &amp; Pelanggan</span>
-              <button class="btn btn-sm" id="btnResetForm" type="button">Reset Form</button>
-            </div>
-            <div class="form-grid-2">
-              <div class="field">
-                <label for="kasirName">Nama Kasir (bertahan)</label>
-                <input class="input" id="kasirName" type="text" placeholder="Contoh: Admin Shift 1" />
-              </div>
-              <div class="field">
-                <label for="customerName">Nama / Meja Pelanggan</label>
-                <input class="input" id="customerName" type="text" placeholder="Opsional (cth: Meja 04 / Budi)" />
-              </div>
-            </div>
-          </div>
-
           <!-- DETAIL ITEM TERPILIH -->
           <div class="card">
             <div class="card-title">
@@ -801,7 +801,6 @@
     ];
 
     const MENU_ITEMS = [
-      // 1. MIE GACOR
       { id: 'mie-orig', name: 'Mie Hotplate Original', cat: 'Mie Gacor', price: 11000, img: './img/mie-original.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-pangsit', name: 'Mie Hotplate Pangsit Basah', cat: 'Mie Gacor', price: 14000, img: './img/mie-pangsit.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-bakso', name: 'Mie Hotplate Bakso', cat: 'Mie Gacor', price: 15000, img: './img/mie-bakso.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
@@ -813,16 +812,13 @@
       { id: 'mie-dimsum', name: 'Mie Hotplate Dimsum', cat: 'Mie Gacor', price: 20000, img: './img/mie-dimsum.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-kekian', name: 'Mie Hotplate Kekian', cat: 'Mie Gacor', price: 20000, img: './img/mie-kekian.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
 
-      // 2. STEAK (GRILL, CRISPY & BEEF GRILL TERPISAH)
       ...STEAK_ITEMS,
 
-      // 3. BAKSO (TERPISAH DARI STEAK)
       { id: 'bks-lumer', name: 'Bakso Lumer Mentai', cat: 'Bakso', subCat: 'Bakso Lumer & Bakar', price: 12000, img: './img/bakso-lumer.jpg', variants: ['Mentai'] },
       { id: 'bks-bakar', name: 'Bakso Bakar', cat: 'Bakso', subCat: 'Bakso Lumer & Bakar', price: 12000, img: './img/bakso-bakar.jpg', variants: ['Manis Pedas', 'Pedas'] },
       { id: 'bks-steak-iga', name: 'Steak Bakso Iga', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 20000, img: './img/steak-bakso-iga.jpg', variants: ['Mild', 'Spicy'] },
       { id: 'bks-beranak', name: 'Bakso Beranak dalam Kuah', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 25000, img: './img/bakso-beranak.jpg', variants: ['Mild', 'Spicy'] },
 
-      // 4. CEMILAN & DIMSUM
       { id: 'mkn-nasi', name: 'Nasi', cat: 'Cemilan & Dimsum', price: 5000, img: './img/nasi.jpg', variants: ['Porsi'] },
       { id: 'mkn-macaroni-cheese', name: 'Macaroni Cheese', cat: 'Cemilan & Dimsum', price: 7000, img: './img/macaroni-cheese.jpg', variants: ['Original'] },
       { id: 'mkn-sosis-bakar', name: 'Sosis Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/sosis-bakar.jpg', variants: ['Original', 'Pedas'] },
@@ -844,7 +840,6 @@
       { id: 'dms-goreng', name: 'Dimsum Goreng', cat: 'Cemilan & Dimsum', price: 25000, img: './img/dimsum-goreng.jpg', variants: ['Goreng'] },
       { id: 'dms-sauce-bakar', name: 'Sauce Dimsum Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/dimsum-bakar.jpg', variants: ['Brown', 'Blackpaper', 'Barbeque', 'Lava', 'Mentai', 'Cheese'] },
 
-      // 5. MINUMAN (ANTI-DOBEL)
       { id: 'fz-rainbow', name: 'Fizz Rainbow', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-rainbow.jpg', variants: ['Regular'] },
       { id: 'fz-sweety', name: 'Fizz Sweety', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-sweety.jpg', variants: ['Regular'] },
       { id: 'fz-blue-blood', name: 'Fizz Blue Blood', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-blue-blood.jpg', variants: ['Regular'] },
@@ -882,14 +877,13 @@
       { id: 'ns-coklat', name: 'Es Coklat', cat: 'Minuman', subCat: 'Non Soda', price: 10000, img: './img/es-coklat.jpg', variants: ['Es'] },
       { id: 'ns-thaitea', name: 'Thai Tea', cat: 'Minuman', subCat: 'Non Soda', price: 15000, img: './img/thai-tea.jpg', variants: ['Es'] },
 
-      // 6. PAKET GACHOOR (TANPA HARGA CORET)
       { id: 'pkg-twins-a', name: 'Paket Twins A', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 64000, img: './img/paket-twins-a.jpg', variants: ['Standard'] },
       { id: 'pkg-twins-b', name: 'Paket Twins B', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 68000, img: './img/paket-twins-b.jpg', variants: ['Standard'] },
       { id: 'pkg-twins-c', name: 'Paket Twins C', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 81000, img: './img/paket-twins-c.jpg', variants: ['Standard'] },
       { id: 'pkg-triple-a', name: 'Paket Triple A', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 96000, img: './img/paket-triple-a.jpg', variants: ['Standard'] },
       { id: 'pkg-triple-b', name: 'Paket Triple B', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 107000, img: './img/paket-triple-b.jpg', variants: ['Standard'] },
       { id: 'pkg-triple-c', name: 'Paket Triple C', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 115000, img: './img/paket-triple-c.jpg', variants: ['Standard'] }
-    ];
+    ];[span_0](start_span)[span_0](end_span)
 
     function buildPhotoCandidates(src) {
       const list = [src];
