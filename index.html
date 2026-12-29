@@ -668,6 +668,64 @@
           <button class="btn btn-ok" id="btnSaveOutlet" type="button">Simpan Pengaturan</button>
         </div>
       </div>
+
+      <!-- KELOLA MENU (TAMBAH / EDIT HARGA / RESET MENU BAWAAN — JAGA-JAGA RAMADAN) -->
+      <div class="card" id="menuManagerCard">
+        <div class="card-title">
+          <span>Kelola Menu &amp; Harga (Manager/Owner)</span>
+          <button class="btn btn-sm btn-warn" id="btnResetMenuCatalog" type="button">Reset Menu Bawaan</button>
+        </div>
+        <p style="margin:0 0 8px;color:var(--muted);font-size:12px;">
+          Simpan di HP ini untuk koreksi harga cepat atau tambah menu musiman (misal <strong>Menu Ramadan</strong>).
+        </p>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="mgrMenuName">Nama Menu</label>
+            <input class="input" id="mgrMenuName" type="text" placeholder="Cth: Paket Buka Puasa A" />
+          </div>
+          <div class="field">
+            <label for="mgrMenuCat">Kategori</label>
+            <select class="select" id="mgrMenuCat">
+              <option value="Menu Ramadan">Menu Ramadan</option>
+              <option value="Paket Gachoor">Paket Gachoor</option>
+              <option value="Steak">Steak</option>
+              <option value="Mie Gacor">Mie Gacor</option>
+              <option value="Bakso">Bakso</option>
+              <option value="Cemilan & Dimsum">Cemilan &amp; Dimsum</option>
+              <option value="Minuman">Minuman</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2" style="margin-top:8px;">
+          <div class="field">
+            <label for="mgrMenuPrice">Harga (Rp)</label>
+            <input class="input" id="mgrMenuPrice" type="number" min="0" step="500" placeholder="44000" />
+          </div>
+          <div class="field">
+            <label for="mgrMenuVariants">Varian (pisahkan koma)</label>
+            <input class="input" id="mgrMenuVariants" type="text" value="Standard" placeholder="Standard, Hot, Ice" />
+          </div>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          <button class="btn btn-primary" id="btnAddCustomMenu" type="button">+ Tambah Menu</button>
+        </div>
+        <div class="search-row" style="margin-top:10px;">
+          <input class="input" id="mgrSearchMenu" type="search" placeholder="Cari menu untuk edit harga / hapus..." />
+        </div>
+        <div class="table-wrap" style="max-height:280px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="mgrMenuBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -720,7 +778,8 @@
       ARCHIVE: 'bt_pos_archive_v1',
       SETTINGS: 'bt_pos_settings_v1',
       KASIR: 'bt_pos_kasir_name_v1',
-      QUEUE_SEQ: 'bt_pos_queue_seq_v2'
+      QUEUE_SEQ: 'bt_pos_queue_seq_v2',
+      CATALOG: 'bt_pos_catalog_v1'
     };
 
     const TAKEAWAY_FEE = 2000;
@@ -751,7 +810,7 @@
       { label: 'Normal Ice', price: 0 }
     ];
 
-    const MAIN_CATEGORIES = ['Mie Gacor', 'Steak', 'Bakso', 'Cemilan & Dimsum', 'Minuman', 'Paket Gachoor'];
+    const BASE_CATEGORIES = ['Mie Gacor', 'Steak', 'Bakso', 'Cemilan & Dimsum', 'Minuman', 'Paket Gachoor'];
 
     const SUB_FILTERS = {
       Steak: ['Semua Steak', 'Steak Grill', 'Steak Crispy', 'Steak Beef'],
@@ -774,7 +833,7 @@
       { id: 'beef-bbq', name: 'Steak Beef GRILL — Barbeque Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 43000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
       { id: 'beef-bp', name: 'Steak Beef GRILL — Black Pepper Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 43000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
       { id: 'beef-lava', name: 'Steak Beef GRILL — Lava Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 44000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
-      { id: 'beef-mentai', name: 'Steak Beef GRILL — Mentai Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 43000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
+      { id: 'beef-mentai', name: 'Steak Beef GRILL — Mentai Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 44000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
       { id: 'beef-cheese', name: 'Steak Beef GRILL — Cheese Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 45000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] }
     ];
 
@@ -800,7 +859,7 @@
       ...BEEF_STEAK_ITEMS
     ];
 
-    const MENU_ITEMS = [
+    const DEFAULT_MENU_ITEMS = [
       { id: 'mie-orig', name: 'Mie Hotplate Original', cat: 'Mie Gacor', price: 11000, img: './img/mie-original.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-pangsit', name: 'Mie Hotplate Pangsit Basah', cat: 'Mie Gacor', price: 14000, img: './img/mie-pangsit.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-bakso', name: 'Mie Hotplate Bakso', cat: 'Mie Gacor', price: 15000, img: './img/mie-bakso.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
@@ -883,12 +942,29 @@
       { id: 'pkg-triple-a', name: 'Paket Triple A', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 96000, img: './img/paket-triple-a.jpg', variants: ['Standard'] },
       { id: 'pkg-triple-b', name: 'Paket Triple B', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 107000, img: './img/paket-triple-b.jpg', variants: ['Standard'] },
       { id: 'pkg-triple-c', name: 'Paket Triple C', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 115000, img: './img/paket-triple-c.jpg', variants: ['Standard'] }
-    ];[span_0](start_span)[span_0](end_span)
+    ];
+
+    function getMenuCatalog() {
+      const saved = loadJson(STORAGE_KEYS.CATALOG, null);
+      if (Array.isArray(saved) && saved.length) return saved;
+      return DEFAULT_MENU_ITEMS.map(m => ({ ...m }));
+    }
+
+    function saveMenuCatalog(list) {
+      saveJson(STORAGE_KEYS.CATALOG, list);
+    }
+
+    function getActiveCategories(catalog) {
+      const extraCats = catalog
+        .map(m => m.cat)
+        .filter(c => c && !BASE_CATEGORIES.includes(c));
+      return [...BASE_CATEGORIES, ...Array.from(new Set(extraCats))];
+    }
 
     function buildPhotoCandidates(src) {
-      const list = [src];
-      if (src.endsWith('.jpg')) list.push(src.replace(/\.jpg$/i, '.png'));
-      if (src.endsWith('.png')) list.push(src.replace(/\.png$/i, '.jpg'));
+      const list = [src || FALLBACK_LOGO];
+      if (src && src.endsWith('.jpg')) list.push(src.replace(/\.jpg$/i, '.png'));
+      if (src && src.endsWith('.png')) list.push(src.replace(/\.png$/i, '.jpg'));
       list.push(FALLBACK_LOGO);
       return list;
     }
@@ -905,12 +981,14 @@
     }
   </script>
   <script>
+    const initialCatalog = getMenuCatalog();
     let state = {
       role: 'kasir',
       category: 'Mie Gacor',
       subCat: 'Semua',
       search: '',
-      selectedMenuId: MENU_ITEMS[0].id,
+      mgrSearch: '',
+      selectedMenuId: initialCatalog[0]?.id || '',
       cart: [],
       orderType: 'Dine-In',
       payMethod: 'Cash',
@@ -1022,6 +1100,7 @@
     }
 
     function resetItemForm(keepSelectedMenu = true) {
+      const catalog = getMenuCatalog();
       getToppingSelectIds().forEach(id => {
         const el = document.getElementById(id);
         if (el) el.selectedIndex = 0;
@@ -1029,8 +1108,9 @@
       document.getElementById('levelSelect').selectedIndex = 0;
       document.getElementById('addQty').value = '1';
       document.getElementById('addNote').value = '';
-      const menu = MENU_ITEMS.find(m => m.id === state.selectedMenuId) || MENU_ITEMS[0];
+      const menu = catalog.find(m => m.id === state.selectedMenuId) || catalog[0];
       if (keepSelectedMenu && menu) {
+        state.selectedMenuId = menu.id;
         syncVariantSelect(menu);
         document.getElementById('selectedMenuLabel').textContent = `${menu.name} — ${fmtRp(menu.price)}`;
       }
@@ -1051,8 +1131,13 @@
     }
 
     function renderCategories() {
+      const catalog = getMenuCatalog();
+      const categories = getActiveCategories(catalog);
+      if (!categories.includes(state.category)) {
+        state.category = categories[0] || 'Mie Gacor';
+      }
       const bar = document.getElementById('categoryBar');
-      bar.innerHTML = MAIN_CATEGORIES.map(cat =>
+      bar.innerHTML = categories.map(cat =>
         `<button class="cat-btn ${state.category === cat ? 'active' : ''}" data-cat="${cat}" type="button">${cat}</button>`
       ).join('');
       bar.querySelectorAll('.cat-btn').forEach(btn => {
@@ -1089,8 +1174,9 @@
     }
 
     function renderMenu() {
+      const catalog = getMenuCatalog();
       const q = state.search.trim().toLowerCase();
-      const filtered = MENU_ITEMS.filter(m => {
+      const filtered = catalog.filter(m => {
         if (q) {
           return m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q) || (m.subCat || '').toLowerCase().includes(q);
         }
@@ -1104,11 +1190,12 @@
       document.getElementById('menuCountLabel').textContent = `${filtered.length} menu`;
       const grid = document.getElementById('menuGrid');
       grid.innerHTML = filtered.map(m => {
-        const candidates = JSON.stringify(buildPhotoCandidates(m.img)).replace(/"/g, '&quot;');
+        const imgSrc = m.img || FALLBACK_LOGO;
+        const candidates = JSON.stringify(buildPhotoCandidates(imgSrc)).replace(/"/g, '&quot;');
         const labelCat = m.subCat ? `${m.cat} • ${m.subCat}` : m.cat;
         return `
           <button class="menu-item ${m.id === state.selectedMenuId ? 'selected' : ''}" data-id="${m.id}" type="button">
-            <img class="menu-thumb" src="${m.img}" alt="${m.name}" data-fallbacks="${candidates}" data-fb-idx="0" onerror="handleImgFallback(this)" />
+            <img class="menu-thumb" src="${imgSrc}" alt="${m.name}" data-fallbacks="${candidates}" data-fb-idx="0" onerror="handleImgFallback(this)" />
             <div class="menu-meta">
               <div class="menu-name">${m.name}</div>
               <div class="menu-cat">${labelCat}</div>
@@ -1127,8 +1214,58 @@
       });
     }
 
+    function renderMenuManager() {
+      const tbody = document.getElementById('mgrMenuBody');
+      if (!tbody) return;
+      const catalog = getMenuCatalog();
+      const q = state.mgrSearch.trim().toLowerCase();
+      const list = catalog.filter(m => !q || m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
+      tbody.innerHTML = list.map(m => `
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.cat}</td>
+          <td>${fmtRp(m.price)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-warn" onclick="editMenuPrice('${m.id}')" type="button">Edit Harga</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMenuItem('${m.id}')" type="button">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editMenuPrice(id) {
+      const catalog = getMenuCatalog();
+      const item = catalog.find(m => m.id === id);
+      if (!item) return;
+      const raw = prompt(`Harga baru untuk "${item.name}" (Rp):`, String(item.price));
+      if (raw === null) return;
+      const nextPrice = Number(String(raw).replace(/[^\d]/g, ''));
+      if (!Number.isFinite(nextPrice) || nextPrice < 0) return showToast('Harga tidak valid');
+      item.price = nextPrice;
+      saveMenuCatalog(catalog);
+      renderMenu();
+      renderMenuManager();
+      resetItemForm(true);
+      showToast(`Harga ${item.name} → ${fmtRp(nextPrice)}`);
+    }
+
+    function deleteMenuItem(id) {
+      const catalog = getMenuCatalog();
+      const item = catalog.find(m => m.id === id);
+      if (!item) return;
+      if (!confirm(`Hapus "${item.name}" dari katalog HP ini?`)) return;
+      const next = catalog.filter(m => m.id !== id);
+      saveMenuCatalog(next);
+      if (state.selectedMenuId === id) state.selectedMenuId = next[0]?.id || '';
+      renderCategories();
+      renderMenu();
+      renderMenuManager();
+      showToast('Menu dihapus');
+    }
+
     function addCurrentItemToCart() {
-      const menu = MENU_ITEMS.find(m => m.id === state.selectedMenuId);
+      const catalog = getMenuCatalog();
+      const menu = catalog.find(m => m.id === state.selectedMenuId);
       if (!menu) return;
       const variant = document.getElementById('variantSelect').value || 'Standard';
 
@@ -1437,7 +1574,9 @@
     function applyRoleUI() {
       const labels = { kasir: 'Kasir', manager: 'Manager', owner: 'Owner' };
       document.getElementById('roleBadge').textContent = `Role: ${labels[state.role] || 'Kasir'}`;
-      document.getElementById('ownerSettingsCard').style.display = state.role === 'kasir' ? 'none' : 'block';
+      const isPrivileged = state.role !== 'kasir';
+      document.getElementById('ownerSettingsCard').style.display = isPrivileged ? 'block' : 'none';
+      document.getElementById('menuManagerCard').style.display = isPrivileged ? 'block' : 'none';
     }
 
     function bindEvents() {
@@ -1453,6 +1592,11 @@
       document.getElementById('searchMenu').addEventListener('input', e => {
         state.search = e.target.value;
         renderMenu();
+      });
+
+      document.getElementById('mgrSearchMenu').addEventListener('input', e => {
+        state.mgrSearch = e.target.value;
+        renderMenuManager();
       });
 
       document.getElementById('btnJumpCart').addEventListener('click', () => {
@@ -1533,6 +1677,55 @@
         showToast(`Masuk sebagai ${role}`);
       });
 
+      document.getElementById('btnAddCustomMenu').addEventListener('click', () => {
+        const name = document.getElementById('mgrMenuName').value.trim();
+        const cat = document.getElementById('mgrMenuCat').value;
+        const price = Number(document.getElementById('mgrMenuPrice').value);
+        const variants = (document.getElementById('mgrMenuVariants').value || 'Standard')
+          .split(',')
+          .map(v => v.trim())
+          .filter(Boolean);
+        if (!name) return showToast('Nama menu wajib diisi');
+        if (!Number.isFinite(price) || price <= 0) return showToast('Harga harus lebih dari 0');
+
+        const catalog = getMenuCatalog();
+        const newItem = {
+          id: 'custom-' + Date.now(),
+          name,
+          cat,
+          price,
+          img: FALLBACK_LOGO,
+          variants: variants.length ? variants : ['Standard']
+        };
+        catalog.push(newItem);
+        saveMenuCatalog(catalog);
+
+        document.getElementById('mgrMenuName').value = '';
+        document.getElementById('mgrMenuPrice').value = '';
+        state.category = cat;
+        state.selectedMenuId = newItem.id;
+        renderCategories();
+        renderSubCatBar();
+        renderMenu();
+        renderMenuManager();
+        resetItemForm(true);
+        showToast(`Menu "${name}" ditambahkan`);
+      });
+
+      document.getElementById('btnResetMenuCatalog').addEventListener('click', () => {
+        if (!confirm('Kembalikan semua menu & harga ke bawaan (termasuk menu Ramadan buatan)?')) return;
+        localStorage.removeItem(STORAGE_KEYS.CATALOG);
+        const fresh = getMenuCatalog();
+        state.category = 'Mie Gacor';
+        state.selectedMenuId = fresh[0]?.id || '';
+        renderCategories();
+        renderSubCatBar();
+        renderMenu();
+        renderMenuManager();
+        resetItemForm(true);
+        showToast('Katalog menu di-reset ke bawaan');
+      });
+
       document.getElementById('btnRefreshQueue').addEventListener('click', renderQueue);
       document.getElementById('btnCopyRecap').addEventListener('click', async () => {
         const txt = document.getElementById('recapOutput').value;
@@ -1561,6 +1754,7 @@
           tx: loadJson(STORAGE_KEYS.TX, []),
           queue: loadJson(STORAGE_KEYS.QUEUE, []),
           archive: loadJson(STORAGE_KEYS.ARCHIVE, []),
+          catalog: getMenuCatalog(),
           settings: state.settings
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1583,8 +1777,10 @@
             if (Array.isArray(data.tx)) saveJson(STORAGE_KEYS.TX, data.tx);
             if (Array.isArray(data.queue)) saveJson(STORAGE_KEYS.QUEUE, data.queue);
             if (Array.isArray(data.archive)) saveJson(STORAGE_KEYS.ARCHIVE, data.archive);
+            if (Array.isArray(data.catalog)) saveMenuCatalog(data.catalog);
             if (data.settings) { state.settings = data.settings; saveJson(STORAGE_KEYS.SETTINGS, data.settings); }
-            renderQueue(); renderReport(); showToast('Backup di-import');
+            renderCategories(); renderMenu(); renderMenuManager(); renderQueue(); renderReport();
+            showToast('Backup di-import');
           } catch { showToast('File JSON tidak valid'); }
         };
         reader.readAsText(file);
@@ -1614,6 +1810,7 @@
       renderCategories();
       renderSubCatBar();
       renderMenu();
+      renderMenuManager();
       renderCart();
       updateQueueBadgeUI();
       renderQueue();
