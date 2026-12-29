@@ -262,6 +262,38 @@
     }
     .seg-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
+    /* Nomor antrean besar */
+    .queue-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--brand);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      line-height: 1;
+    }
+    .queue-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .queue-preview-bar small {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11px;
+      display: block;
+    }
+
     .cart-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
     .cart-row {
       border: 1px solid var(--line);
@@ -295,10 +327,10 @@
       background: #fff;
       padding: 10px;
     }
-    .q-head { display: flex; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 13px; }
+    .q-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
     .pill {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 800;
@@ -384,7 +416,7 @@
   <header class="topbar">
     <div class="brand-box">
       <h1>POS Kasir — Buna Twins</h1>
-      <small id="shiftInfo">Mode Lokal (HP Ini) • Siap Kasir</small>
+      <small id="shiftInfo">Mode Lokal (HP Ini) • Reset Antrean per Tutup Kasir</small>
     </div>
     <div class="topbar-actions">
       <span class="badge-role" id="roleBadge">Role: Kasir</span>
@@ -427,7 +459,7 @@
             <div class="form-grid-2">
               <div class="field">
                 <label for="kasirName">Nama Kasir (bertahan)</label>
-                <input class="input" id="kasirName" type="text" placeholder="Contoh: Admin 1" />
+                <input class="input" id="kasirName" type="text" placeholder="Contoh: Admin Shift 1" />
               </div>
               <div class="field">
                 <label for="customerName">Nama / Meja Pelanggan</label>
@@ -472,6 +504,14 @@
           </div>
 
           <div class="card">
+            <div class="queue-preview-bar">
+              <div>
+                <small>Nomor Antrean Berikutnya</small>
+                <span style="font-size:12px;font-weight:700;color:var(--ink);">Otomatis masuk ke Antrean &amp; Struk</span>
+              </div>
+              <div class="queue-num-badge" id="nextQueueBadge">#001</div>
+            </div>
+
             <div class="card-title">
               <span>Keranjang Pesanan</span>
               <button class="btn btn-sm btn-danger" id="btnClearCart" type="button">Kosongkan</button>
@@ -552,13 +592,13 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Riwayat Transaksi Hari Ini</span></div>
+        <div class="card-title"><span>Riwayat Transaksi Shift Ini</span></div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th>No. Order</th>
+                <th>No. Antrean</th>
                 <th>Kasir</th>
                 <th>Tipe / Bayar</th>
                 <th>Total</th>
@@ -659,7 +699,8 @@
       QUEUE: 'bt_pos_queue_v1',
       ARCHIVE: 'bt_pos_archive_v1',
       SETTINGS: 'bt_pos_settings_v1',
-      KASIR: 'bt_pos_kasir_name_v1'
+      KASIR: 'bt_pos_kasir_name_v1',
+      QUEUE_SEQ: 'bt_pos_queue_seq_v2'
     };
 
     const PINS = { kasir: '1111', manager: '2222', owner: '9999' };
@@ -865,6 +906,27 @@
       showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
     }
 
+    // Nomor antrean per shift: reset ke #001 saat Tutup Kasir
+    function peekNextQueueNumber() {
+      const saved = loadJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
+      const nextSeq = Number(saved.seq || 0) + 1;
+      return '#' + String(nextSeq).padStart(3, '0');
+    }
+    function consumeNextQueueNumber() {
+      const saved = loadJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
+      const nextSeq = Number(saved.seq || 0) + 1;
+      saveJson(STORAGE_KEYS.QUEUE_SEQ, { seq: nextSeq });
+      return '#' + String(nextSeq).padStart(3, '0');
+    }
+    function resetQueueSequenceOnCloseShift() {
+      saveJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
+      updateNextQueueBadge();
+    }
+    function updateNextQueueBadge() {
+      const el = document.getElementById('nextQueueBadge');
+      if (el) el.textContent = peekNextQueueNumber();
+    }
+
     function populateSelects() {
       const topSel = document.getElementById('toppingSelect');
       topSel.innerHTML = TOPPINGS.map((t, i) =>
@@ -905,6 +967,7 @@
       document.querySelectorAll('#payMethodGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === 'Cash'));
       resetItemForm(true);
       renderCart();
+      updateNextQueueBadge();
     }
 
     function renderCategories() {
@@ -1032,7 +1095,7 @@
         list.innerHTML = state.cart.map((it, idx) => `
           <div class="cart-row">
             <div>
-              <strong>${it.name} (${it.variant})</strong>
+              <strong>${it.name} [${it.variant}]</strong>
               <small>${it.topping} • ${it.level}${it.note ? ' • ' + it.note : ''}</small>
             </div>
             <div class="cart-right">
@@ -1061,12 +1124,14 @@
       renderCart();
     }
 
-    function buildOrderObject(status) {
+    function buildOrderObject(status, consumeSeq = true) {
       const kasir = (document.getElementById('kasirName').value || 'Kasir').trim();
       localStorage.setItem(STORAGE_KEYS.KASIR, kasir);
       const totals = calcTotals();
+      const queueNo = consumeSeq ? consumeNextQueueNumber() : peekNextQueueNumber();
       return {
-        id: 'BT-' + Date.now().toString().slice(-6),
+        id: queueNo,
+        queueNo,
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         date: new Date().toISOString().slice(0, 10),
         kasir,
@@ -1084,17 +1149,17 @@
         showToast('Keranjang masih kosong');
         return null;
       }
-      const order = buildOrderObject(status);
+      const order = buildOrderObject(status, true);
       if (status === 'QUEUE') {
         const queue = loadJson(STORAGE_KEYS.QUEUE, []);
         queue.unshift(order);
         saveJson(STORAGE_KEYS.QUEUE, queue);
-        showToast('Antrean disimpan');
+        showToast(`Antrean ${order.queueNo} disimpan`);
       } else {
         const tx = loadJson(STORAGE_KEYS.TX, []);
         tx.unshift(order);
         saveJson(STORAGE_KEYS.TX, tx);
-        showToast('Transaksi lunas tersimpan');
+        showToast(`Transaksi ${order.queueNo} lunas`);
       }
       resetOrderFormAfterSave();
       renderQueue();
@@ -1106,9 +1171,9 @@
     function buildReceiptText(order) {
       const lines = [
         state.settings.outletName.toUpperCase(),
-        `Order : ${order.id} (${order.orderType})`,
-        `Kasir : ${order.kasir} | ${order.time}`,
-        `Plg   : ${order.customer}`,
+        `NO ANTREAN : ${order.queueNo || order.id}`,
+        `Tipe/Kasir : ${order.orderType} | ${order.kasir}`,
+        `Jam/Plg    : ${order.time} | ${order.customer}`,
         '--------------------------------'
       ];
       order.items.forEach(it => {
@@ -1150,9 +1215,10 @@
       wrap.innerHTML = queue.map((q, idx) => `
         <div class="q-card">
           <div class="q-head">
-            <span>${q.id} • ${q.customer}</span>
+            <span class="queue-num-badge">${q.queueNo || q.id}</span>
             <span class="pill">ANTREAN</span>
           </div>
+          <div style="margin-top:6px;font-weight:800;font-size:13px;">${q.customer}</div>
           <small style="color:var(--muted);">${q.time} • Kasir: ${q.kasir} • ${q.orderType}</small>
           <div style="margin:6px 0;font-size:12px;">
             ${q.items.map(i => `• ${i.qty}x ${i.name} [${i.variant}] (${i.topping}, ${i.level})`).join('<br>')}
@@ -1179,7 +1245,7 @@
       saveJson(STORAGE_KEYS.TX, tx);
       renderQueue();
       renderReport();
-      showToast(`${item.id} lunas`);
+      showToast(`${item.queueNo || item.id} lunas`);
     }
     function printQueue(idx) {
       const queue = loadJson(STORAGE_KEYS.QUEUE, []);
@@ -1218,7 +1284,7 @@
       tbody.innerHTML = tx.map((t, i) => `
         <tr>
           <td>${t.time}</td>
-          <td>${t.id}</td>
+          <td><strong>${t.queueNo || t.id}</strong></td>
           <td>${t.kasir}</td>
           <td>${t.orderType} / ${t.payMethod}</td>
           <td>${fmtRp(t.total)}</td>
@@ -1299,11 +1365,14 @@
 
       document.getElementById('btnPreviewReceipt').addEventListener('click', () => {
         if (!state.cart.length) return showToast('Keranjang kosong');
-        openReceiptModal(buildOrderObject('PREVIEW'));
+        openReceiptModal(buildOrderObject('PREVIEW', false));
       });
       document.getElementById('btnRawBT').addEventListener('click', () => {
         if (!state.cart.length) return showToast('Keranjang kosong');
-        sendRawBT(buildReceiptText(buildOrderObject('PAID')));
+        sendRawBT(buildReceiptText(buildOrderObject('PAID', true)));
+        resetOrderFormAfterSave();
+        renderQueue();
+        renderReport();
       });
 
       document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('receiptModal').classList.remove('open'));
@@ -1341,8 +1410,9 @@
         });
         saveJson(STORAGE_KEYS.ARCHIVE, archives);
         saveJson(STORAGE_KEYS.TX, []);
+        resetQueueSequenceOnCloseShift();
         renderReport();
-        showToast('Tutup kasir selesai');
+        showToast('Tutup kasir selesai • Antrean reset ke #001');
       });
 
       document.getElementById('btnExportJson').addEventListener('click', () => {
@@ -1380,7 +1450,8 @@
       });
 
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
-        [STORAGE_KEYS.TX, STORAGE_KEYS.QUEUE, STORAGE_KEYS.ARCHIVE].forEach(k => localStorage.removeItem(k));
+        [STORAGE_KEYS.TX, STORAGE_KEYS.QUEUE, STORAGE_KEYS.ARCHIVE, STORAGE_KEYS.QUEUE_SEQ].forEach(k => localStorage.removeItem(k));
+        updateNextQueueBadge();
         renderQueue(); renderReport(); showToast('Data lokal di-reset');
       });
 
@@ -1402,6 +1473,7 @@
       renderSubCatBar();
       renderMenu();
       renderCart();
+      updateNextQueueBadge();
       renderQueue();
       renderReport();
       applyRoleUI();
