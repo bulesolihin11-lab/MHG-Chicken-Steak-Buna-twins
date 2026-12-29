@@ -150,7 +150,6 @@
     }
     .textarea { min-height: 58px; resize: vertical; }
 
-    /* Kategori utama multi-baris ke bawah */
     .cat-bar {
       display: flex;
       flex-wrap: wrap;
@@ -177,7 +176,6 @@
       border-color: var(--brand);
     }
 
-    /* Sub-tombol multi-baris ke bawah (Steak / Bakso / Minuman) */
     .sub-bar {
       display: none;
       flex-wrap: wrap;
@@ -262,7 +260,6 @@
     }
     .seg-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Nomor antrean besar & bisa diedit manual */
     .queue-num-badge {
       display: inline-flex;
       align-items: center;
@@ -276,19 +273,6 @@
       border-radius: 12px;
       line-height: 1;
     }
-    .queue-edit-input {
-      width: 104px;
-      background: var(--brand);
-      color: #fff;
-      border: 2px solid #fecaca;
-      border-radius: 12px;
-      font-size: 22px;
-      font-weight: 900;
-      text-align: center;
-      padding: 6px 8px;
-      line-height: 1;
-    }
-    .queue-edit-input::placeholder { color: rgba(255,255,255,0.7); }
     .queue-preview-bar {
       display: flex;
       align-items: center;
@@ -456,7 +440,7 @@
               <small id="menuCountLabel" style="color:var(--muted);font-weight:600;"></small>
             </div>
             <div class="search-row">
-              <input class="input" id="searchMenu" type="search" placeholder="Cari menu (mie, steak grill, crispy, bakso, fizz...)" />
+              <input class="input" id="searchMenu" type="search" placeholder="Cari menu (mie, steak grill, beef, paket gachoor...)" />
             </div>
             <div class="cat-bar" id="categoryBar"></div>
             <div class="sub-bar" id="subCatBar"></div>
@@ -464,9 +448,10 @@
           </div>
         </div>
         <div id="cartSection">
+          <!-- KARTU PALING ATAS: NAMA KASIR & PELANGGAN -->
           <div class="card">
             <div class="card-title">
-              <span>Detail Item Terpilih</span>
+              <span>Identitas Kasir &amp; Pelanggan</span>
               <button class="btn btn-sm" id="btnResetForm" type="button">Reset Form</button>
             </div>
             <div class="form-grid-2">
@@ -479,8 +464,15 @@
                 <input class="input" id="customerName" type="text" placeholder="Opsional (cth: Meja 04 / Budi)" />
               </div>
             </div>
+          </div>
 
-            <div style="margin-top:8px;" class="field">
+          <!-- DETAIL ITEM TERPILIH -->
+          <div class="card">
+            <div class="card-title">
+              <span>Detail Item Terpilih</span>
+            </div>
+
+            <div class="field">
               <label>Menu Aktif</label>
               <div id="selectedMenuLabel" style="font-weight:800;color:var(--brand);padding:4px 0;">Belum ada menu dipilih</div>
             </div>
@@ -498,7 +490,7 @@
 
             <div class="form-grid-3" style="margin-top:8px;">
               <div class="field">
-                <label for="toppingSelect1">Toping 1</label>
+                <label for="toppingSelect1">Toping 1 (Mie)</label>
                 <select class="select" id="toppingSelect1"></select>
               </div>
               <div class="field">
@@ -527,15 +519,16 @@
             </div>
           </div>
 
+          <!-- KERANJANG & ANTREAN -->
           <div class="card">
             <div class="queue-preview-bar">
               <div>
-                <small id="queueModeHint">Nomor Antrean (Otomatis — ketuk angka untuk ubah manual)</small>
+                <small id="queueModeHint">Nomor Antrean Otomatis (naik sendiri tiap order)</small>
                 <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
-                  <button class="btn btn-sm" id="btnAutoQueue" type="button">Reset ke Otomatis</button>
+                  <button class="btn btn-sm" id="btnManualQueue" type="button">Ubah Manual (Jaga-jaga)</button>
                 </div>
               </div>
-              <input class="queue-edit-input" id="queueNumberInput" type="text" inputmode="numeric" value="#001" aria-label="Nomor Antrean" />
+              <div class="queue-num-badge" id="nextQueueBadge">#001</div>
             </div>
 
             <div class="card-title">
@@ -546,10 +539,10 @@
 
             <div class="form-grid-2" style="margin-top:8px;">
               <div class="field">
-                <label>Tipe Pesanan</label>
+                <label>Tipe Pesanan (Takeaway +Rp 2.000)</label>
                 <div class="seg-group" id="orderTypeGroup">
                   <button class="seg-btn active" data-val="Dine-In" type="button">Dine-In</button>
-                  <button class="seg-btn" data-val="Takeaway" type="button">Takeaway</button>
+                  <button class="seg-btn" data-val="Takeaway" type="button">Takeaway (+2rb)</button>
                 </div>
               </div>
               <div class="field">
@@ -574,7 +567,8 @@
             </div>
 
             <div class="summary-box">
-              <div class="summary-line"><span>Subtotal</span><strong id="sumSubtotal">Rp 0</strong></div>
+              <div class="summary-line"><span>Subtotal Item</span><strong id="sumSubtotal">Rp 0</strong></div>
+              <div class="summary-line"><span>Biaya Takeaway</span><strong id="sumTakeaway">Rp 0</strong></div>
               <div class="summary-line"><span>Diskon</span><strong id="sumDiscount">Rp 0</strong></div>
               <div class="summary-line summary-total"><span>Total</span><span id="sumTotal">Rp 0</span></div>
               <div class="summary-line"><span>Kembalian</span><strong id="sumChange">Rp 0</strong></div>
@@ -614,7 +608,7 @@
             <button class="btn btn-sm btn-danger" id="btnCloseShift" type="button">Tutup Kasir</button>
           </div>
         </div>
-        <textarea class="textarea" id="recapOutput" readonly style="min-height:140px;"></textarea>
+        <textarea class="textarea" id="recapOutput" readonly style="min-height:160px;"></textarea>
       </div>
 
       <div class="card">
@@ -729,6 +723,7 @@
       QUEUE_SEQ: 'bt_pos_queue_seq_v2'
     };
 
+    const TAKEAWAY_FEE = 2000;
     const PINS = { kasir: '1111', manager: '2222', owner: '9999' };
     const FALLBACK_LOGO = './1796833454104.jpg';
 
@@ -756,12 +751,13 @@
       { label: 'Normal Ice', price: 0 }
     ];
 
-    const MAIN_CATEGORIES = ['Mie Gacor', 'Steak', 'Bakso', 'Cemilan & Dimsum', 'Minuman'];
+    const MAIN_CATEGORIES = ['Mie Gacor', 'Steak', 'Bakso', 'Cemilan & Dimsum', 'Minuman', 'Paket Gachoor'];
 
     const SUB_FILTERS = {
-      Steak: ['Semua Steak', 'Steak Grill', 'Steak Crispy'],
+      Steak: ['Semua Steak', 'Steak Grill', 'Steak Crispy', 'Steak Beef'],
       Bakso: ['Semua Bakso', 'Bakso Lumer & Bakar', 'Bakso Iga & Beranak'],
-      Minuman: ['Semua Minuman', 'Fizz Drink', 'Tea & Sparkling', 'Kopi & Matcha', 'Non Soda']
+      Minuman: ['Semua Minuman', 'Fizz Drink', 'Tea & Sparkling', 'Kopi & Matcha', 'Non Soda'],
+      'Paket Gachoor': ['Semua Paket', 'Paket Twins', 'Paket Triple']
     };
 
     const STEAK_SAUCES = [
@@ -771,6 +767,15 @@
       { key: 'lava', label: 'Lava Sauce', price: 24000, img: './img/steak-hotplate.jpg' },
       { key: 'mentai', label: 'Mentai Sauce', price: 24000, img: './img/steak-hotplate.jpg' },
       { key: 'cheese', label: 'Cheese Sauce', price: 25000, img: './img/steak-hotplate.jpg' }
+    ];
+
+    const BEEF_STEAK_ITEMS = [
+      { id: 'beef-brown', name: 'Steak Beef GRILL — Brown Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 40000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
+      { id: 'beef-bbq', name: 'Steak Beef GRILL — Barbeque Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 43000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
+      { id: 'beef-bp', name: 'Steak Beef GRILL — Black Pepper Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 43000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
+      { id: 'beef-lava', name: 'Steak Beef GRILL — Lava Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 44000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
+      { id: 'beef-mentai', name: 'Steak Beef GRILL — Mentai Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 43000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] },
+      { id: 'beef-cheese', name: 'Steak Beef GRILL — Cheese Sauce', cat: 'Steak', subCat: 'Steak Beef', price: 45000, img: './img/steak-hotplate.jpg', variants: ['Hotplate', 'Piring', 'Pisah Saus'] }
     ];
 
     const STEAK_ITEMS = [
@@ -791,7 +796,8 @@
         price: s.price,
         img: s.img,
         variants: ['Hotplate', 'Piring', 'Pisah Saus']
-      }))
+      })),
+      ...BEEF_STEAK_ITEMS
     ];
 
     const MENU_ITEMS = [
@@ -807,7 +813,7 @@
       { id: 'mie-dimsum', name: 'Mie Hotplate Dimsum', cat: 'Mie Gacor', price: 20000, img: './img/mie-dimsum.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
       { id: 'mie-kekian', name: 'Mie Hotplate Kekian', cat: 'Mie Gacor', price: 20000, img: './img/mie-kekian.jpg', variants: ['Kuah Merah', 'Kuah Rempah', 'Kuah Ladahitam', 'Kuah BBQ'] },
 
-      // 2. STEAK (GRILL & CRISPY TERPISAH)
+      // 2. STEAK (GRILL, CRISPY & BEEF GRILL TERPISAH)
       ...STEAK_ITEMS,
 
       // 3. BAKSO (TERPISAH DARI STEAK)
@@ -818,11 +824,13 @@
 
       // 4. CEMILAN & DIMSUM
       { id: 'mkn-nasi', name: 'Nasi', cat: 'Cemilan & Dimsum', price: 5000, img: './img/nasi.jpg', variants: ['Porsi'] },
+      { id: 'mkn-macaroni-cheese', name: 'Macaroni Cheese', cat: 'Cemilan & Dimsum', price: 7000, img: './img/macaroni-cheese.jpg', variants: ['Original'] },
       { id: 'mkn-sosis-bakar', name: 'Sosis Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/sosis-bakar.jpg', variants: ['Original', 'Pedas'] },
       { id: 'mkn-pangsit-merah', name: 'Pangsit Basah Kuah Merah', cat: 'Cemilan & Dimsum', price: 12000, img: './img/pangsit-basah.jpg', variants: ['Kuah Merah'] },
       { id: 'mkn-fries', name: 'French Fries', cat: 'Cemilan & Dimsum', price: 15000, img: './img/french-fries.jpg', variants: ['Original', 'Keju'] },
       { id: 'mkn-churros', name: 'Churros', cat: 'Cemilan & Dimsum', price: 15000, img: './img/churros.jpg', variants: ['Coklat'] },
       { id: 'mkn-pangsit-creamy', name: 'Pangsit Goreng Creamy', cat: 'Cemilan & Dimsum', price: 18000, img: './img/pangsit-creamy.jpg', variants: ['Creamy'] },
+      { id: 'mkn-fries-cheese', name: 'Kentang Goreng Cheese', cat: 'Cemilan & Dimsum', price: 20000, img: './img/french-fries.jpg', variants: ['Cheese'] },
       { id: 'mkn-kekian-goreng', name: 'Kekian Goreng', cat: 'Cemilan & Dimsum', price: 20000, img: './img/kekian-goreng.jpg', variants: ['Original'] },
       { id: 'mkn-mix-platter', name: 'Mix Platter', cat: 'Cemilan & Dimsum', price: 25000, img: './img/mix-platter.jpg', variants: ['Original'] },
       { id: 'mkn-wings', name: 'Fire Chicken Wings', cat: 'Cemilan & Dimsum', price: 25000, img: './img/fire-chicken-wings.jpg', variants: ['Spicy'] },
@@ -872,7 +880,15 @@
       { id: 'ns-pucuk', name: 'Teh Pucuk', cat: 'Minuman', subCat: 'Non Soda', price: 6000, img: './img/teh-pucuk.jpg', variants: ['Dingin'] },
       { id: 'ns-jeruk', name: 'Es Jeruk', cat: 'Minuman', subCat: 'Non Soda', price: 7000, img: './img/es-jeruk.jpg', variants: ['Es'] },
       { id: 'ns-coklat', name: 'Es Coklat', cat: 'Minuman', subCat: 'Non Soda', price: 10000, img: './img/es-coklat.jpg', variants: ['Es'] },
-      { id: 'ns-thaitea', name: 'Thai Tea', cat: 'Minuman', subCat: 'Non Soda', price: 15000, img: './img/thai-tea.jpg', variants: ['Es'] }
+      { id: 'ns-thaitea', name: 'Thai Tea', cat: 'Minuman', subCat: 'Non Soda', price: 15000, img: './img/thai-tea.jpg', variants: ['Es'] },
+
+      // 6. PAKET GACHOOR (TANPA HARGA CORET)
+      { id: 'pkg-twins-a', name: 'Paket Twins A', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 64000, img: './img/paket-twins-a.jpg', variants: ['Standard'] },
+      { id: 'pkg-twins-b', name: 'Paket Twins B', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 68000, img: './img/paket-twins-b.jpg', variants: ['Standard'] },
+      { id: 'pkg-twins-c', name: 'Paket Twins C', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 81000, img: './img/paket-twins-c.jpg', variants: ['Standard'] },
+      { id: 'pkg-triple-a', name: 'Paket Triple A', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 96000, img: './img/paket-triple-a.jpg', variants: ['Standard'] },
+      { id: 'pkg-triple-b', name: 'Paket Triple B', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 107000, img: './img/paket-triple-b.jpg', variants: ['Standard'] },
+      { id: 'pkg-triple-c', name: 'Paket Triple C', cat: 'Paket Gachoor', subCat: 'Paket Triple', price: 115000, img: './img/paket-triple-c.jpg', variants: ['Standard'] }
     ];
 
     function buildPhotoCandidates(src) {
@@ -904,7 +920,7 @@
       cart: [],
       orderType: 'Dine-In',
       payMethod: 'Cash',
-      queueManualOverride: false,
+      oneTimeQueueOverride: null,
       settings: loadJson(STORAGE_KEYS.SETTINGS, {
         outletName: 'Buna Twins',
         footerNote: 'Terima kasih sudah mampir!'
@@ -937,14 +953,11 @@
       return ['toppingSelect1', 'toppingSelect2', 'toppingSelect3'];
     }
 
-    // Format nomor antrean: misal ketik "1" atau "001" jadi "#001"
     function formatQueueCode(raw) {
       const clean = String(raw || '').trim();
       if (!clean) return peekNextQueueNumber();
       const digitsOnly = clean.replace(/^#/, '');
-      if (/^\d+$/.test(digitsOnly)) {
-        return '#' + digitsOnly.padStart(3, '0');
-      }
+      if (/^\d+$/.test(digitsOnly)) return '#' + digitsOnly.padStart(3, '0');
       return clean.startsWith('#') ? clean : '#' + clean;
     }
 
@@ -954,7 +967,7 @@
       return '#' + String(nextSeq).padStart(3, '0');
     }
 
-    function advanceAutoQueueSequence() {
+    function consumeNextQueueNumber() {
       const saved = loadJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
       const nextSeq = Number(saved.seq || 0) + 1;
       saveJson(STORAGE_KEYS.QUEUE_SEQ, { seq: nextSeq });
@@ -963,29 +976,35 @@
 
     function resetQueueSequenceOnCloseShift() {
       saveJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
-      state.queueManualOverride = false;
-      syncQueueInputToAuto();
+      state.oneTimeQueueOverride = null;
+      updateQueueBadgeUI();
     }
 
-    function syncQueueInputToAuto() {
-      const inp = document.getElementById('queueNumberInput');
+    function updateQueueBadgeUI() {
+      const badge = document.getElementById('nextQueueBadge');
       const hint = document.getElementById('queueModeHint');
-      if (inp) inp.value = peekNextQueueNumber();
-      if (hint) hint.textContent = 'Nomor Antrean (Otomatis — ketuk angka untuk ubah manual)';
-      state.queueManualOverride = false;
+      const activeNo = state.oneTimeQueueOverride || peekNextQueueNumber();
+      if (badge) badge.textContent = activeNo;
+      if (hint) {
+        hint.textContent = state.oneTimeQueueOverride
+          ? 'Mode Manual Sekali Pakai (setelah simpan balik otomatis)'
+          : 'Nomor Antrean Otomatis (naik sendiri tiap order)';
+      }
     }
 
-    // Ambil nomor antrean untuk order: jika manual, urutan otomatis tidak lompat
     function resolveOrderQueueNumber(commit = true) {
-      const inp = document.getElementById('queueNumberInput');
-      const autoNo = peekNextQueueNumber();
-      const currentVal = formatQueueCode(inp ? inp.value : autoNo);
-      const isCustom = state.queueManualOverride && currentVal !== autoNo;
-
-      if (commit && !isCustom) {
-        advanceAutoQueueSequence();
+      if (state.oneTimeQueueOverride) {
+        const chosen = state.oneTimeQueueOverride;
+        if (commit) {
+          state.oneTimeQueueOverride = null;
+          updateQueueBadgeUI();
+        }
+        return chosen;
       }
-      return currentVal;
+      if (!commit) return peekNextQueueNumber();
+      const nextNo = consumeNextQueueNumber();
+      updateQueueBadgeUI();
+      return nextNo;
     }
 
     function populateSelects() {
@@ -1034,7 +1053,7 @@
       document.querySelectorAll('#payMethodGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === 'Cash'));
       resetItemForm(true);
       renderCart();
-      syncQueueInputToAuto();
+      updateQueueBadgeUI();
     }
 
     function renderCategories() {
@@ -1119,12 +1138,13 @@
       if (!menu) return;
       const variant = document.getElementById('variantSelect').value || 'Standard';
 
-      const selectedToppings = getToppingSelectIds()
-        .map(id => TOPPINGS[Number(document.getElementById(id)?.value || 0)])
-        .filter(t => t && t.price > 0);
-      const toppingLabel = selectedToppings.length
-        ? selectedToppings.map(t => t.name).join(' + ')
-        : 'Tanpa Toping';
+      const isMie = menu.cat === 'Mie Gacor';
+      const selectedToppings = isMie
+        ? getToppingSelectIds()
+            .map(id => TOPPINGS[Number(document.getElementById(id)?.value || 0)])
+            .filter(t => t && t.price > 0)
+        : [];
+      const toppingLabel = selectedToppings.map(t => t.name).join(' + ');
       const toppingPrice = selectedToppings.reduce((sum, t) => sum + t.price, 0);
 
       const lvlIdx = Number(document.getElementById('levelSelect').value || 0);
@@ -1136,6 +1156,7 @@
       state.cart.push({
         uid: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         menuId: menu.id,
+        cat: menu.cat,
         name: menu.name,
         variant,
         topping: toppingLabel,
@@ -1154,11 +1175,12 @@
 
     function calcTotals() {
       const subtotal = state.cart.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+      const takeawayFee = state.cart.length && state.orderType === 'Takeaway' ? TAKEAWAY_FEE : 0;
       const discount = Math.max(0, Number(document.getElementById('discountInput').value || 0));
-      const total = Math.max(0, subtotal - discount);
+      const total = Math.max(0, subtotal + takeawayFee - discount);
       const paid = Math.max(0, Number(document.getElementById('paidInput').value || 0));
       const change = Math.max(0, paid - total);
-      return { subtotal, discount, total, paid, change };
+      return { subtotal, takeawayFee, discount, total, paid, change };
     }
 
     function renderCart() {
@@ -1166,25 +1188,33 @@
       if (!state.cart.length) {
         list.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px;">Keranjang kosong</div>';
       } else {
-        list.innerHTML = state.cart.map((it, idx) => `
-          <div class="cart-row">
-            <div>
-              <strong>${it.name} [${it.variant}]</strong>
-              <small>${it.topping} • ${it.level}${it.note ? ' • ' + it.note : ''}</small>
-            </div>
-            <div class="cart-right">
-              <strong>${fmtRp(it.unitPrice * it.qty)}</strong>
-              <div class="qty-ctrl">
-                <button class="btn btn-sm" onclick="changeCartQty(${idx}, -1)" type="button">-</button>
-                <span>${it.qty}</span>
-                <button class="btn btn-sm" onclick="changeCartQty(${idx}, 1)" type="button">+</button>
+        list.innerHTML = state.cart.map((it, idx) => {
+          const detailParts = [];
+          if (it.topping) detailParts.push(`Toping: ${it.topping}`);
+          if (it.level && it.level !== 'Level 0') detailParts.push(it.level);
+          if (it.note) detailParts.push(it.note);
+          const detailText = detailParts.join(' • ');
+          return `
+            <div class="cart-row">
+              <div>
+                <strong>${it.name} [${it.variant}]</strong>
+                ${detailText ? `<small>${detailText}</small>` : ''}
+              </div>
+              <div class="cart-right">
+                <strong>${fmtRp(it.unitPrice * it.qty)}</strong>
+                <div class="qty-ctrl">
+                  <button class="btn btn-sm" onclick="changeCartQty(${idx}, -1)" type="button">-</button>
+                  <span>${it.qty}</span>
+                  <button class="btn btn-sm" onclick="changeCartQty(${idx}, 1)" type="button">+</button>
+                </div>
               </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
-      const { subtotal, discount, total, change } = calcTotals();
+      const { subtotal, takeawayFee, discount, total, change } = calcTotals();
       document.getElementById('sumSubtotal').textContent = fmtRp(subtotal);
+      document.getElementById('sumTakeaway').textContent = fmtRp(takeawayFee);
       document.getElementById('sumDiscount').textContent = fmtRp(discount);
       document.getElementById('sumTotal').textContent = fmtRp(total);
       document.getElementById('sumChange').textContent = fmtRp(change);
@@ -1251,12 +1281,16 @@
         '--------------------------------'
       ];
       order.items.forEach(it => {
-        lines.push(`${it.qty}x ${it.name} [${it.variant}]`);
-        lines.push(`   ${it.topping}, ${it.level} = ${fmtRp(it.unitPrice * it.qty)}`);
+        lines.push(`${it.qty}x ${it.name} [${it.variant}] = ${fmtRp(it.unitPrice * it.qty)}`);
+        const extra = [];
+        if (it.topping) extra.push(`Toping: ${it.topping}`);
+        if (it.level && it.level !== 'Level 0') extra.push(it.level);
+        if (extra.length) lines.push(`   ${extra.join(', ')}`);
         if (it.note) lines.push(`   Catatan: ${it.note}`);
       });
       lines.push('--------------------------------');
       lines.push(`Subtotal : ${fmtRp(order.subtotal)}`);
+      if (order.takeawayFee > 0) lines.push(`Takeaway : ${fmtRp(order.takeawayFee)}`);
       if (order.discount > 0) lines.push(`Diskon   : -${fmtRp(order.discount)}`);
       lines.push(`TOTAL    : ${fmtRp(order.total)}`);
       lines.push(`Bayar    : ${order.payMethod} (${fmtRp(order.paid)})`);
@@ -1295,7 +1329,10 @@
           <div style="margin-top:6px;font-weight:800;font-size:13px;">${q.customer}</div>
           <small style="color:var(--muted);">${q.time} • Kasir: ${q.kasir} • ${q.orderType}</small>
           <div style="margin:6px 0;font-size:12px;">
-            ${q.items.map(i => `• ${i.qty}x ${i.name} [${i.variant}] (${i.topping}, ${i.level})`).join('<br>')}
+            ${q.items.map(i => {
+              const info = [i.topping ? `Toping: ${i.topping}` : '', i.level && i.level !== 'Level 0' ? i.level : ''].filter(Boolean).join(', ');
+              return `• ${i.qty}x ${i.name} [${i.variant}]${info ? ` (${info})` : ''}`;
+            }).join('<br>')}
           </div>
           <div style="font-weight:800;color:var(--brand);margin-bottom:6px;">Total: ${fmtRp(q.total)}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -1353,6 +1390,14 @@
       const cashTotal = tx.filter(t => t.payMethod === 'Cash').reduce((s, t) => s + Number(t.total || 0), 0);
       const nonCashTotal = totalOmzet - cashTotal;
 
+      const byKasir = {};
+      tx.forEach(t => {
+        const k = t.kasir || 'Kasir';
+        if (!byKasir[k]) byKasir[k] = { count: 0, total: 0 };
+        byKasir[k].count += 1;
+        byKasir[k].total += Number(t.total || 0);
+      });
+
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi"><small>Transaksi Lunas</small><strong>${tx.length}</strong></div>
         <div class="kpi"><small>Total Omzet</small><strong>${fmtRp(totalOmzet)}</strong></div>
@@ -1360,12 +1405,14 @@
         <div class="kpi"><small>QRIS / Transfer</small><strong>${fmtRp(nonCashTotal)}</strong></div>
       `;
 
+      const kasirLines = Object.entries(byKasir).map(([k, v]) => `- ${k}: ${v.count} trx | ${fmtRp(v.total)}`);
       const recap = [
         `REKAP OMZET ${state.settings.outletName.toUpperCase()} (${new Date().toLocaleDateString('id-ID')})`,
         `Transaksi : ${tx.length}`,
         `Cash      : ${fmtRp(cashTotal)}`,
         `Non-Cash  : ${fmtRp(nonCashTotal)}`,
-        `TOTAL     : ${fmtRp(totalOmzet)}`
+        `TOTAL     : ${fmtRp(totalOmzet)}`,
+        ...(kasirLines.length ? ['--- Per Kasir (Serah Terima) ---', ...kasirLines] : [])
       ].join('\n');
       document.getElementById('recapOutput').value = recap;
 
@@ -1423,22 +1470,18 @@
         showToast('Form item di-reset');
       });
 
-      // Nomor antrean manual / otomatis
-      const qInp = document.getElementById('queueNumberInput');
-      qInp.addEventListener('input', () => {
-        state.queueManualOverride = true;
-        document.getElementById('queueModeHint').textContent = 'Mode Manual (otomatis shift tetap aman)';
-      });
-      qInp.addEventListener('blur', () => {
-        qInp.value = formatQueueCode(qInp.value);
-      });
-      document.getElementById('btnAutoQueue').addEventListener('click', () => {
-        syncQueueInputToAuto();
-        showToast(`Kembali ke otomatis (${qInp.value})`);
+      document.getElementById('btnManualQueue').addEventListener('click', () => {
+        const current = state.oneTimeQueueOverride || peekNextQueueNumber();
+        const ans = prompt('Ubah nomor antrean untuk order ini saja (contoh: 1 atau 001):', current.replace(/^#/, ''));
+        if (ans === null) return;
+        state.oneTimeQueueOverride = formatQueueCode(ans);
+        updateQueueBadgeUI();
+        showToast(`Order ini pakai ${state.oneTimeQueueOverride}`);
       });
 
       document.getElementById('btnAddToCart').addEventListener('click', addCurrentItemToCart);
       document.getElementById('btnClearCart').addEventListener('click', () => {
+        state.oneTimeQueueOverride = null;
         resetOrderFormAfterSave();
         showToast('Keranjang & form di-reset');
       });
@@ -1447,6 +1490,7 @@
         b.addEventListener('click', () => {
           state.orderType = b.dataset.val;
           document.querySelectorAll('#orderTypeGroup .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderCart();
         });
       });
       document.querySelectorAll('#payMethodGroup .seg-btn').forEach(b => {
@@ -1554,7 +1598,8 @@
 
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
         [STORAGE_KEYS.TX, STORAGE_KEYS.QUEUE, STORAGE_KEYS.ARCHIVE, STORAGE_KEYS.QUEUE_SEQ].forEach(k => localStorage.removeItem(k));
-        syncQueueInputToAuto();
+        state.oneTimeQueueOverride = null;
+        updateQueueBadgeUI();
         renderQueue(); renderReport(); showToast('Data lokal di-reset');
       });
 
@@ -1576,7 +1621,7 @@
       renderSubCatBar();
       renderMenu();
       renderCart();
-      syncQueueInputToAuto();
+      updateQueueBadgeUI();
       renderQueue();
       renderReport();
       applyRoleUI();
