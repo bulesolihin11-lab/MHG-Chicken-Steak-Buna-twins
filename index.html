@@ -262,7 +262,7 @@
     }
     .seg-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    /* Nomor antrean besar */
+    /* Nomor antrean besar & bisa diedit manual */
     .queue-num-badge {
       display: inline-flex;
       align-items: center;
@@ -276,6 +276,19 @@
       border-radius: 12px;
       line-height: 1;
     }
+    .queue-edit-input {
+      width: 104px;
+      background: var(--brand);
+      color: #fff;
+      border: 2px solid #fecaca;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      padding: 6px 8px;
+      line-height: 1;
+    }
+    .queue-edit-input::placeholder { color: rgba(255,255,255,0.7); }
     .queue-preview-bar {
       display: flex;
       align-items: center;
@@ -478,16 +491,27 @@
                 <select class="select" id="variantSelect"></select>
               </div>
               <div class="field">
-                <label for="toppingSelect">Toping Tambahan</label>
-                <select class="select" id="toppingSelect"></select>
+                <label for="levelSelect">Level Pedas / Es</label>
+                <select class="select" id="levelSelect"></select>
               </div>
             </div>
 
             <div class="form-grid-3" style="margin-top:8px;">
               <div class="field">
-                <label for="levelSelect">Level Pedas / Es</label>
-                <select class="select" id="levelSelect"></select>
+                <label for="toppingSelect1">Toping 1</label>
+                <select class="select" id="toppingSelect1"></select>
               </div>
+              <div class="field">
+                <label for="toppingSelect2">Toping 2 (opsional)</label>
+                <select class="select" id="toppingSelect2"></select>
+              </div>
+              <div class="field">
+                <label for="toppingSelect3">Toping 3 (opsional)</label>
+                <select class="select" id="toppingSelect3"></select>
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-top:8px;">
               <div class="field">
                 <label for="addQty">Jumlah</label>
                 <input class="input" id="addQty" type="number" min="1" value="1" />
@@ -506,10 +530,12 @@
           <div class="card">
             <div class="queue-preview-bar">
               <div>
-                <small>Nomor Antrean Berikutnya</small>
-                <span style="font-size:12px;font-weight:700;color:var(--ink);">Otomatis masuk ke Antrean &amp; Struk</span>
+                <small id="queueModeHint">Nomor Antrean (Otomatis — ketuk angka untuk ubah manual)</small>
+                <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
+                  <button class="btn btn-sm" id="btnAutoQueue" type="button">Reset ke Otomatis</button>
+                </div>
               </div>
-              <div class="queue-num-badge" id="nextQueueBadge">#001</div>
+              <input class="queue-edit-input" id="queueNumberInput" type="text" inputmode="numeric" value="#001" aria-label="Nomor Antrean" />
             </div>
 
             <div class="card-title">
@@ -550,7 +576,7 @@
             <div class="summary-box">
               <div class="summary-line"><span>Subtotal</span><strong id="sumSubtotal">Rp 0</strong></div>
               <div class="summary-line"><span>Diskon</span><strong id="sumDiscount">Rp 0</strong></div>
-              <div class="summary-line summary-total"><span>Total</span><span id="sumTotal">Rp 0</strong></div>
+              <div class="summary-line summary-total"><span>Total</span><span id="sumTotal">Rp 0</span></div>
               <div class="summary-line"><span>Kembalian</span><strong id="sumChange">Rp 0</strong></div>
             </div>
 
@@ -878,6 +904,7 @@
       cart: [],
       orderType: 'Dine-In',
       payMethod: 'Cash',
+      queueManualOverride: false,
       settings: loadJson(STORAGE_KEYS.SETTINGS, {
         outletName: 'Buna Twins',
         footerNote: 'Terima kasih sudah mampir!'
@@ -906,32 +933,69 @@
       showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    // Nomor antrean per shift: reset ke #001 saat Tutup Kasir
+    function getToppingSelectIds() {
+      return ['toppingSelect1', 'toppingSelect2', 'toppingSelect3'];
+    }
+
+    // Format nomor antrean: misal ketik "1" atau "001" jadi "#001"
+    function formatQueueCode(raw) {
+      const clean = String(raw || '').trim();
+      if (!clean) return peekNextQueueNumber();
+      const digitsOnly = clean.replace(/^#/, '');
+      if (/^\d+$/.test(digitsOnly)) {
+        return '#' + digitsOnly.padStart(3, '0');
+      }
+      return clean.startsWith('#') ? clean : '#' + clean;
+    }
+
     function peekNextQueueNumber() {
       const saved = loadJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
       const nextSeq = Number(saved.seq || 0) + 1;
       return '#' + String(nextSeq).padStart(3, '0');
     }
-    function consumeNextQueueNumber() {
+
+    function advanceAutoQueueSequence() {
       const saved = loadJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
       const nextSeq = Number(saved.seq || 0) + 1;
       saveJson(STORAGE_KEYS.QUEUE_SEQ, { seq: nextSeq });
       return '#' + String(nextSeq).padStart(3, '0');
     }
+
     function resetQueueSequenceOnCloseShift() {
       saveJson(STORAGE_KEYS.QUEUE_SEQ, { seq: 0 });
-      updateNextQueueBadge();
+      state.queueManualOverride = false;
+      syncQueueInputToAuto();
     }
-    function updateNextQueueBadge() {
-      const el = document.getElementById('nextQueueBadge');
-      if (el) el.textContent = peekNextQueueNumber();
+
+    function syncQueueInputToAuto() {
+      const inp = document.getElementById('queueNumberInput');
+      const hint = document.getElementById('queueModeHint');
+      if (inp) inp.value = peekNextQueueNumber();
+      if (hint) hint.textContent = 'Nomor Antrean (Otomatis — ketuk angka untuk ubah manual)';
+      state.queueManualOverride = false;
+    }
+
+    // Ambil nomor antrean untuk order: jika manual, urutan otomatis tidak lompat
+    function resolveOrderQueueNumber(commit = true) {
+      const inp = document.getElementById('queueNumberInput');
+      const autoNo = peekNextQueueNumber();
+      const currentVal = formatQueueCode(inp ? inp.value : autoNo);
+      const isCustom = state.queueManualOverride && currentVal !== autoNo;
+
+      if (commit && !isCustom) {
+        advanceAutoQueueSequence();
+      }
+      return currentVal;
     }
 
     function populateSelects() {
-      const topSel = document.getElementById('toppingSelect');
-      topSel.innerHTML = TOPPINGS.map((t, i) =>
+      const optionsHtml = TOPPINGS.map((t, i) =>
         `<option value="${i}">${t.name}${t.price ? ' (+' + fmtRp(t.price) + ')' : ''}</option>`
       ).join('');
+      getToppingSelectIds().forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = optionsHtml;
+      });
 
       const lvlSel = document.getElementById('levelSelect');
       lvlSel.innerHTML = LEVELS.map((l, i) => `<option value="${i}">${l.label}</option>`).join('');
@@ -945,7 +1009,10 @@
     }
 
     function resetItemForm(keepSelectedMenu = true) {
-      document.getElementById('toppingSelect').selectedIndex = 0;
+      getToppingSelectIds().forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.selectedIndex = 0;
+      });
       document.getElementById('levelSelect').selectedIndex = 0;
       document.getElementById('addQty').value = '1';
       document.getElementById('addNote').value = '';
@@ -967,7 +1034,7 @@
       document.querySelectorAll('#payMethodGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === 'Cash'));
       resetItemForm(true);
       renderCart();
-      updateNextQueueBadge();
+      syncQueueInputToAuto();
     }
 
     function renderCategories() {
@@ -1051,21 +1118,28 @@
       const menu = MENU_ITEMS.find(m => m.id === state.selectedMenuId);
       if (!menu) return;
       const variant = document.getElementById('variantSelect').value || 'Standard';
-      const topIdx = Number(document.getElementById('toppingSelect').value || 0);
-      const topping = TOPPINGS[topIdx] || TOPPINGS[0];
+
+      const selectedToppings = getToppingSelectIds()
+        .map(id => TOPPINGS[Number(document.getElementById(id)?.value || 0)])
+        .filter(t => t && t.price > 0);
+      const toppingLabel = selectedToppings.length
+        ? selectedToppings.map(t => t.name).join(' + ')
+        : 'Tanpa Toping';
+      const toppingPrice = selectedToppings.reduce((sum, t) => sum + t.price, 0);
+
       const lvlIdx = Number(document.getElementById('levelSelect').value || 0);
       const levelObj = LEVELS[lvlIdx] || LEVELS[0];
       const qty = Math.max(1, Number(document.getElementById('addQty').value || 1));
       const note = document.getElementById('addNote').value.trim();
 
-      const unitPrice = menu.price + topping.price + levelObj.price;
+      const unitPrice = menu.price + toppingPrice + levelObj.price;
       state.cart.push({
         uid: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         menuId: menu.id,
         name: menu.name,
         variant,
-        topping: topping.name,
-        toppingPrice: topping.price,
+        topping: toppingLabel,
+        toppingPrice,
         level: levelObj.label,
         levelPrice: levelObj.price,
         note,
@@ -1124,11 +1198,11 @@
       renderCart();
     }
 
-    function buildOrderObject(status, consumeSeq = true) {
+    function buildOrderObject(status, commitSeq = true) {
       const kasir = (document.getElementById('kasirName').value || 'Kasir').trim();
       localStorage.setItem(STORAGE_KEYS.KASIR, kasir);
       const totals = calcTotals();
-      const queueNo = consumeSeq ? consumeNextQueueNumber() : peekNextQueueNumber();
+      const queueNo = resolveOrderQueueNumber(commitSeq);
       return {
         id: queueNo,
         queueNo,
@@ -1224,13 +1298,28 @@
             ${q.items.map(i => `• ${i.qty}x ${i.name} [${i.variant}] (${i.topping}, ${i.level})`).join('<br>')}
           </div>
           <div style="font-weight:800;color:var(--brand);margin-bottom:6px;">Total: ${fmtRp(q.total)}</div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button class="btn btn-sm btn-ok" onclick="settleQueue(${idx})" type="button">Lunasi</button>
+            <button class="btn btn-sm btn-warn" onclick="editQueueNumber(${idx})" type="button">Ubah No.</button>
             <button class="btn btn-sm" onclick="printQueue(${idx})" type="button">Struk</button>
             <button class="btn btn-sm btn-danger" onclick="removeQueue(${idx})" type="button">Hapus</button>
           </div>
         </div>
       `).join('');
+    }
+
+    function editQueueNumber(idx) {
+      const queue = loadJson(STORAGE_KEYS.QUEUE, []);
+      const item = queue[idx];
+      if (!item) return;
+      const input = prompt('Masukkan nomor antrean baru (contoh: 1 atau 001):', (item.queueNo || item.id).replace(/^#/, ''));
+      if (input === null) return;
+      const formatted = formatQueueCode(input);
+      item.queueNo = formatted;
+      item.id = formatted;
+      saveJson(STORAGE_KEYS.QUEUE, queue);
+      renderQueue();
+      showToast(`Nomor antrean diubah jadi ${formatted}`);
     }
 
     function settleQueue(idx) {
@@ -1332,6 +1421,20 @@
       document.getElementById('btnResetForm').addEventListener('click', () => {
         resetItemForm(true);
         showToast('Form item di-reset');
+      });
+
+      // Nomor antrean manual / otomatis
+      const qInp = document.getElementById('queueNumberInput');
+      qInp.addEventListener('input', () => {
+        state.queueManualOverride = true;
+        document.getElementById('queueModeHint').textContent = 'Mode Manual (otomatis shift tetap aman)';
+      });
+      qInp.addEventListener('blur', () => {
+        qInp.value = formatQueueCode(qInp.value);
+      });
+      document.getElementById('btnAutoQueue').addEventListener('click', () => {
+        syncQueueInputToAuto();
+        showToast(`Kembali ke otomatis (${qInp.value})`);
       });
 
       document.getElementById('btnAddToCart').addEventListener('click', addCurrentItemToCart);
@@ -1451,7 +1554,7 @@
 
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
         [STORAGE_KEYS.TX, STORAGE_KEYS.QUEUE, STORAGE_KEYS.ARCHIVE, STORAGE_KEYS.QUEUE_SEQ].forEach(k => localStorage.removeItem(k));
-        updateNextQueueBadge();
+        syncQueueInputToAuto();
         renderQueue(); renderReport(); showToast('Data lokal di-reset');
       });
 
@@ -1473,7 +1576,7 @@
       renderSubCatBar();
       renderMenu();
       renderCart();
-      updateNextQueueBadge();
+      syncQueueInputToAuto();
       renderQueue();
       renderReport();
       applyRoleUI();
