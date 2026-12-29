@@ -458,7 +458,7 @@
               <small id="menuCountLabel" style="color:var(--muted);font-weight:600;"></small>
             </div>
             <div class="search-row">
-              <input class="input" id="searchMenu" type="search" placeholder="Cari menu (mie, steak grill, beef, paket gachoor...)" />
+              <input class="input" id="searchMenu" type="search" placeholder="Cari menu (mie, steak, dimsum, paket gachoor...)" />
             </div>
             <div class="cat-bar" id="categoryBar"></div>
             <div class="sub-bar" id="subCatBar"></div>
@@ -539,10 +539,10 @@
 
             <div class="form-grid-2" style="margin-top:8px;">
               <div class="field">
-                <label>Tipe Pesanan (Takeaway +Rp 2.000)</label>
+                <label>Tipe Pesanan (Makanan +Rp 2.000/dus)</label>
                 <div class="seg-group" id="orderTypeGroup">
                   <button class="seg-btn active" data-val="Dine-In" type="button">Dine-In</button>
-                  <button class="seg-btn" data-val="Takeaway" type="button">Takeaway (+2rb)</button>
+                  <button class="seg-btn" data-val="Takeaway" type="button">Takeaway (+2rb/dus)</button>
                 </div>
               </div>
               <div class="field">
@@ -568,7 +568,7 @@
 
             <div class="summary-box">
               <div class="summary-line"><span>Subtotal Item</span><strong id="sumSubtotal">Rp 0</strong></div>
-              <div class="summary-line"><span>Biaya Takeaway</span><strong id="sumTakeaway">Rp 0</strong></div>
+              <div class="summary-line"><span>Biaya Takeaway (Dus)</span><strong id="sumTakeaway">Rp 0</strong></div>
               <div class="summary-line"><span>Diskon</span><strong id="sumDiscount">Rp 0</strong></div>
               <div class="summary-line summary-total"><span>Total</span><span id="sumTotal">Rp 0</span></div>
               <div class="summary-line"><span>Kembalian</span><strong id="sumChange">Rp 0</strong></div>
@@ -691,7 +691,8 @@
               <option value="Steak">Steak</option>
               <option value="Mie Gacor">Mie Gacor</option>
               <option value="Bakso">Bakso</option>
-              <option value="Cemilan & Dimsum">Cemilan &amp; Dimsum</option>
+              <option value="Cemilan">Cemilan</option>
+              <option value="Dimsum">Dimsum</option>
               <option value="Minuman">Minuman</option>
             </select>
           </div>
@@ -779,7 +780,7 @@
       SETTINGS: 'bt_pos_settings_v1',
       KASIR: 'bt_pos_kasir_name_v1',
       QUEUE_SEQ: 'bt_pos_queue_seq_v2',
-      CATALOG: 'bt_pos_catalog_v1'
+      CATALOG: 'bt_pos_catalog_v2'
     };
 
     const TAKEAWAY_FEE = 2000;
@@ -810,7 +811,7 @@
       { label: 'Normal Ice', price: 0 }
     ];
 
-    const BASE_CATEGORIES = ['Mie Gacor', 'Steak', 'Bakso', 'Cemilan & Dimsum', 'Minuman', 'Paket Gachoor'];
+    const BASE_CATEGORIES = ['Mie Gacor', 'Steak', 'Bakso', 'Cemilan', 'Dimsum', 'Minuman', 'Paket Gachoor'];
 
     const SUB_FILTERS = {
       Steak: ['Semua Steak', 'Steak Grill', 'Steak Crispy', 'Steak Beef'],
@@ -878,27 +879,31 @@
       { id: 'bks-steak-iga', name: 'Steak Bakso Iga', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 20000, img: './img/steak-bakso-iga.jpg', variants: ['Mild', 'Spicy'] },
       { id: 'bks-beranak', name: 'Bakso Beranak dalam Kuah', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 25000, img: './img/bakso-beranak.jpg', variants: ['Mild', 'Spicy'] },
 
-      { id: 'mkn-nasi', name: 'Nasi', cat: 'Cemilan & Dimsum', price: 5000, img: './img/nasi.jpg', variants: ['Porsi'] },
-      { id: 'mkn-macaroni-cheese', name: 'Macaroni Cheese', cat: 'Cemilan & Dimsum', price: 7000, img: './img/macaroni-cheese.jpg', variants: ['Original'] },
-      { id: 'mkn-sosis-bakar', name: 'Sosis Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/sosis-bakar.jpg', variants: ['Original', 'Pedas'] },
-      { id: 'mkn-pangsit-merah', name: 'Pangsit Basah Kuah Merah', cat: 'Cemilan & Dimsum', price: 12000, img: './img/pangsit-basah.jpg', variants: ['Kuah Merah'] },
-      { id: 'mkn-fries', name: 'French Fries', cat: 'Cemilan & Dimsum', price: 15000, img: './img/french-fries.jpg', variants: ['Original', 'Keju'] },
-      { id: 'mkn-churros', name: 'Churros', cat: 'Cemilan & Dimsum', price: 15000, img: './img/churros.jpg', variants: ['Coklat'] },
-      { id: 'mkn-pangsit-creamy', name: 'Pangsit Goreng Creamy', cat: 'Cemilan & Dimsum', price: 18000, img: './img/pangsit-creamy.jpg', variants: ['Creamy'] },
-      { id: 'mkn-fries-cheese', name: 'Kentang Goreng Cheese', cat: 'Cemilan & Dimsum', price: 20000, img: './img/french-fries.jpg', variants: ['Cheese'] },
-      { id: 'mkn-kekian-goreng', name: 'Kekian Goreng', cat: 'Cemilan & Dimsum', price: 20000, img: './img/kekian-goreng.jpg', variants: ['Original'] },
-      { id: 'mkn-mix-platter', name: 'Mix Platter', cat: 'Cemilan & Dimsum', price: 25000, img: './img/mix-platter.jpg', variants: ['Original'] },
-      { id: 'mkn-wings', name: 'Fire Chicken Wings', cat: 'Cemilan & Dimsum', price: 25000, img: './img/fire-chicken-wings.jpg', variants: ['Spicy'] },
-      { id: 'dms-bakar', name: 'Dimsum Bakar', cat: 'Cemilan & Dimsum', price: 10000, img: './img/dimsum-bakar.jpg', variants: ['Original'] },
-      { id: 'dms-ori', name: 'Dimsum Ori', cat: 'Cemilan & Dimsum', price: 15000, img: './img/dimsum-ori.jpg', variants: ['Kukus'] },
-      { id: 'dms-mentai', name: 'Dimsum Mentai', cat: 'Cemilan & Dimsum', price: 20000, img: './img/dimsum-mentai.jpg', variants: ['Mentai'] },
-      { id: 'dms-lava', name: 'Dimsum Lava', cat: 'Cemilan & Dimsum', price: 20000, img: './img/dimsum-lava.jpg', variants: ['Lava'] },
-      { id: 'dms-kuah-merah', name: 'Dimsum Kuah Merah', cat: 'Cemilan & Dimsum', price: 20000, img: './img/dimsum-kuah.jpg', variants: ['Kuah Merah', 'Kuah Rempah'] },
-      { id: 'dms-kuah-creamy', name: 'Dimsum Kuah Creamy', cat: 'Cemilan & Dimsum', price: 23000, img: './img/dimsum-creamy.jpg', variants: ['Kuah Creamy'] },
-      { id: 'dms-mentai-keju', name: 'Dimsum Mentai Keju', cat: 'Cemilan & Dimsum', price: 25000, img: './img/dimsum-mentai-keju.jpg', variants: ['Mentai Keju'] },
-      { id: 'dms-goreng', name: 'Dimsum Goreng', cat: 'Cemilan & Dimsum', price: 25000, img: './img/dimsum-goreng.jpg', variants: ['Goreng'] },
-      { id: 'dms-sauce-bakar', name: 'Sauce Dimsum Bakar', cat: 'Cemilan & Dimsum', price: 12000, img: './img/dimsum-bakar.jpg', variants: ['Brown', 'Blackpaper', 'Barbeque', 'Lava', 'Mentai', 'Cheese'] },
+      // CEMILAN
+      { id: 'mkn-nasi', name: 'Nasi', cat: 'Cemilan', price: 5000, img: './img/nasi.jpg', variants: ['Porsi'] },
+      { id: 'mkn-macaroni-cheese', name: 'Macaroni Cheese', cat: 'Cemilan', price: 7000, img: './img/macaroni-cheese.jpg', variants: ['Original'] },
+      { id: 'mkn-sosis-bakar', name: 'Sosis Bakar', cat: 'Cemilan', price: 12000, img: './img/sosis-bakar.jpg', variants: ['Original', 'Pedas'] },
+      { id: 'mkn-pangsit-merah', name: 'Pangsit Basah Kuah Merah', cat: 'Cemilan', price: 12000, img: './img/pangsit-basah.jpg', variants: ['Kuah Merah'] },
+      { id: 'mkn-fries', name: 'French Fries', cat: 'Cemilan', price: 15000, img: './img/french-fries.jpg', variants: ['Original', 'Keju'] },
+      { id: 'mkn-churros', name: 'Churros', cat: 'Cemilan', price: 15000, img: './img/churros.jpg', variants: ['Coklat'] },
+      { id: 'mkn-pangsit-creamy', name: 'Pangsit Goreng Creamy', cat: 'Cemilan', price: 18000, img: './img/pangsit-creamy.jpg', variants: ['Creamy'] },
+      { id: 'mkn-fries-cheese', name: 'Kentang Goreng Cheese', cat: 'Cemilan', price: 20000, img: './img/french-fries.jpg', variants: ['Cheese'] },
+      { id: 'mkn-kekian-goreng', name: 'Kekian Goreng', cat: 'Cemilan', price: 20000, img: './img/kekian-goreng.jpg', variants: ['Original'] },
+      { id: 'mkn-mix-platter', name: 'Mix Platter', cat: 'Cemilan', price: 25000, img: './img/mix-platter.jpg', variants: ['Original'] },
+      { id: 'mkn-wings', name: 'Fire Chicken Wings', cat: 'Cemilan', price: 25000, img: './img/fire-chicken-wings.jpg', variants: ['Spicy'] },
 
+      // DIMSUM
+      { id: 'dms-bakar', name: 'Dimsum Bakar', cat: 'Dimsum', price: 10000, img: './img/dimsum-bakar.jpg', variants: ['Original'] },
+      { id: 'dms-ori', name: 'Dimsum Ori', cat: 'Dimsum', price: 15000, img: './img/dimsum-ori.jpg', variants: ['Kukus'] },
+      { id: 'dms-mentai', name: 'Dimsum Mentai', cat: 'Dimsum', price: 20000, img: './img/dimsum-mentai.jpg', variants: ['Mentai'] },
+      { id: 'dms-lava', name: 'Dimsum Lava', cat: 'Dimsum', price: 20000, img: './img/dimsum-lava.jpg', variants: ['Lava'] },
+      { id: 'dms-kuah-merah', name: 'Dimsum Kuah Merah', cat: 'Dimsum', price: 20000, img: './img/dimsum-kuah.jpg', variants: ['Kuah Merah', 'Kuah Rempah'] },
+      { id: 'dms-kuah-creamy', name: 'Dimsum Kuah Creamy', cat: 'Dimsum', price: 23000, img: './img/dimsum-creamy.jpg', variants: ['Kuah Creamy'] },
+      { id: 'dms-mentai-keju', name: 'Dimsum Mentai Keju', cat: 'Dimsum', price: 25000, img: './img/dimsum-mentai-keju.jpg', variants: ['Mentai Keju'] },
+      { id: 'dms-goreng', name: 'Dimsum Goreng', cat: 'Dimsum', price: 25000, img: './img/dimsum-goreng.jpg', variants: ['Goreng'] },
+      { id: 'dms-sauce-bakar', name: 'Sauce Dimsum Bakar', cat: 'Dimsum', price: 12000, img: './img/dimsum-bakar.jpg', variants: ['Brown', 'Blackpaper', 'Barbeque', 'Lava', 'Mentai', 'Cheese'] },
+
+      // MINUMAN
       { id: 'fz-rainbow', name: 'Fizz Rainbow', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-rainbow.jpg', variants: ['Regular'] },
       { id: 'fz-sweety', name: 'Fizz Sweety', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-sweety.jpg', variants: ['Regular'] },
       { id: 'fz-blue-blood', name: 'Fizz Blue Blood', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-blue-blood.jpg', variants: ['Regular'] },
@@ -936,6 +941,7 @@
       { id: 'ns-coklat', name: 'Es Coklat', cat: 'Minuman', subCat: 'Non Soda', price: 10000, img: './img/es-coklat.jpg', variants: ['Es'] },
       { id: 'ns-thaitea', name: 'Thai Tea', cat: 'Minuman', subCat: 'Non Soda', price: 15000, img: './img/thai-tea.jpg', variants: ['Es'] },
 
+      // PAKET GACHOOR (TANPA HARGA CORET)
       { id: 'pkg-twins-a', name: 'Paket Twins A', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 64000, img: './img/paket-twins-a.jpg', variants: ['Standard'] },
       { id: 'pkg-twins-b', name: 'Paket Twins B', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 68000, img: './img/paket-twins-b.jpg', variants: ['Standard'] },
       { id: 'pkg-twins-c', name: 'Paket Twins C', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 81000, img: './img/paket-twins-c.jpg', variants: ['Standard'] },
@@ -1019,6 +1025,11 @@
       t.classList.add('show');
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function isDrinkCategory(cat) {
+      const c = String(cat || '').trim().toLowerCase();
+      return c === 'minuman' || c.includes('minum') || c.includes('drink') || c.includes('kopi') || c.includes('teh') || c.includes('soda');
     }
 
     function getToppingSelectIds() {
@@ -1306,12 +1317,15 @@
 
     function calcTotals() {
       const subtotal = state.cart.reduce((s, it) => s + it.unitPrice * it.qty, 0);
-      const takeawayFee = state.cart.length && state.orderType === 'Takeaway' ? TAKEAWAY_FEE : 0;
+      const foodBoxQty = state.orderType === 'Takeaway'
+        ? state.cart.reduce((s, it) => s + (isDrinkCategory(it.cat) ? 0 : Number(it.qty || 0)), 0)
+        : 0;
+      const takeawayFee = foodBoxQty * TAKEAWAY_FEE;
       const discount = Math.max(0, Number(document.getElementById('discountInput').value || 0));
       const total = Math.max(0, subtotal + takeawayFee - discount);
       const paid = Math.max(0, Number(document.getElementById('paidInput').value || 0));
       const change = Math.max(0, paid - total);
-      return { subtotal, takeawayFee, discount, total, paid, change };
+      return { subtotal, foodBoxQty, takeawayFee, discount, total, paid, change };
     }
 
     function renderCart() {
@@ -1321,6 +1335,9 @@
       } else {
         list.innerHTML = state.cart.map((it, idx) => {
           const detailParts = [];
+          if (state.orderType === 'Takeaway' && !isDrinkCategory(it.cat)) {
+            detailParts.push(`Dus +${fmtRp(TAKEAWAY_FEE * it.qty)}`);
+          }
           if (it.topping) detailParts.push(`Toping: ${it.topping}`);
           if (it.level && it.level !== 'Level 0') detailParts.push(it.level);
           if (it.note) detailParts.push(it.note);
@@ -1343,9 +1360,11 @@
           `;
         }).join('');
       }
-      const { subtotal, takeawayFee, discount, total, change } = calcTotals();
+      const { subtotal, foodBoxQty, takeawayFee, discount, total, change } = calcTotals();
       document.getElementById('sumSubtotal').textContent = fmtRp(subtotal);
-      document.getElementById('sumTakeaway').textContent = fmtRp(takeawayFee);
+      document.getElementById('sumTakeaway').textContent = foodBoxQty
+        ? `${fmtRp(takeawayFee)} (${foodBoxQty} dus)`
+        : fmtRp(0);
       document.getElementById('sumDiscount').textContent = fmtRp(discount);
       document.getElementById('sumTotal').textContent = fmtRp(total);
       document.getElementById('sumChange').textContent = fmtRp(change);
@@ -1421,7 +1440,7 @@
       });
       lines.push('--------------------------------');
       lines.push(`Subtotal : ${fmtRp(order.subtotal)}`);
-      if (order.takeawayFee > 0) lines.push(`Takeaway : ${fmtRp(order.takeawayFee)}`);
+      if (order.takeawayFee > 0) lines.push(`Takeaway : ${fmtRp(order.takeawayFee)}${order.foodBoxQty ? ` (${order.foodBoxQty} dus)` : ''}`);
       if (order.discount > 0) lines.push(`Diskon   : -${fmtRp(order.discount)}`);
       lines.push(`TOTAL    : ${fmtRp(order.total)}`);
       lines.push(`Bayar    : ${order.payMethod} (${fmtRp(order.paid)})`);
@@ -1713,7 +1732,7 @@
       });
 
       document.getElementById('btnResetMenuCatalog').addEventListener('click', () => {
-        if (!confirm('Kembalikan semua menu & harga ke bawaan (termasuk menu Ramadan buatan)?')) return;
+        if (!confirm('Kembalikan semua menu & harga ke bawaan?')) return;
         localStorage.removeItem(STORAGE_KEYS.CATALOG);
         const fresh = getMenuCatalog();
         state.category = 'Mie Gacor';
