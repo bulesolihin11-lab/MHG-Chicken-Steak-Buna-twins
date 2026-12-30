@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7a1c1c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kasir Buna Twins" />
+  <link rel="icon" type="image/jpeg" href="./1796833454104.jpg" />
+  <link rel="apple-touch-icon" href="./1796833454104.jpg" />
   <title>POS Kasir — Buna Twins</title>
   <style>
     :root {
@@ -151,21 +156,24 @@
     .textarea { min-height: 58px; resize: vertical; }
 
     .cat-bar {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
-      padding: 4px 0 4px;
+      padding: 4px 0;
       margin-top: 4px;
     }
+    @media (max-width: 600px) {
+      .cat-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     .cat-btn {
-      flex: 1 1 calc(50% - 6px);
-      min-width: 110px;
+      width: 100%;
+      min-width: 0;
       text-align: center;
       border: 1px solid #cbd5e1;
       background: #fff;
       color: #1f2937;
       border-radius: 10px;
-      padding: 9px 8px;
+      padding: 9px 6px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -413,7 +421,7 @@
   <header class="topbar">
     <div class="brand-box">
       <h1>POS Kasir — Buna Twins</h1>
-      <small id="shiftInfo">Mode Lokal (HP Ini) • Reset Antrean per Tutup Kasir</small>
+      <small id="shiftInfo">Mode Lokal (Perangkat Ini) • Reset Antrean per Tutup Kasir</small>
     </div>
     <div class="topbar-actions">
       <span class="badge-role" id="roleBadge">Role: Kasir</span>
@@ -432,7 +440,6 @@
 
     <!-- PANEL 1: KASIR -->
     <section class="panel active" id="panel-pos">
-      <!-- PALING ATAS DI ATAS DAFTAR MENU: NAMA KASIR & PELANGGAN -->
       <div class="card">
         <div class="card-title">
           <span>Identitas Kasir &amp; Pelanggan</span>
@@ -466,7 +473,6 @@
           </div>
         </div>
         <div id="cartSection">
-          <!-- DETAIL ITEM TERPILIH -->
           <div class="card">
             <div class="card-title">
               <span>Detail Item Terpilih</span>
@@ -519,7 +525,6 @@
             </div>
           </div>
 
-          <!-- KERANJANG & ANTREAN -->
           <div class="card">
             <div class="queue-preview-bar">
               <div>
@@ -632,7 +637,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Arsip Tutup Kasir (Lokal HP Ini)</span></div>
+        <div class="card-title"><span>Arsip Tutup Kasir (Lokal Perangkat Ini)</span></div>
         <div id="archiveList"></div>
       </div>
     </section>
@@ -642,7 +647,7 @@
       <div class="card">
         <div class="card-title"><span>Backup &amp; Demo / Portofolio</span></div>
         <p style="margin:0 0 8px;color:var(--muted);font-size:12px;">
-          Data tersimpan di <code>localStorage</code> HP ini (belum sinkron otomatis antar-HP sebelum database cloud dipasang).
+          Data tersimpan di <code>localStorage</code> perangkat ini.
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <button class="btn btn-primary" id="btnExportJson" type="button">Export Backup JSON</button>
@@ -669,14 +674,13 @@
         </div>
       </div>
 
-      <!-- KELOLA MENU (TAMBAH / EDIT HARGA / RESET MENU BAWAAN — JAGA-JAGA RAMADAN) -->
       <div class="card" id="menuManagerCard">
         <div class="card-title">
           <span>Kelola Menu &amp; Harga (Manager/Owner)</span>
           <button class="btn btn-sm btn-warn" id="btnResetMenuCatalog" type="button">Reset Menu Bawaan</button>
         </div>
         <p style="margin:0 0 8px;color:var(--muted);font-size:12px;">
-          Simpan di HP ini untuk koreksi harga cepat atau tambah menu musiman (misal <strong>Menu Ramadan</strong>).
+          Simpan di perangkat ini untuk koreksi harga cepat atau tambah menu musiman (misal <strong>Menu Ramadan</strong>).
         </p>
         <div class="form-grid-2">
           <div class="field">
@@ -879,7 +883,6 @@
       { id: 'bks-steak-iga', name: 'Steak Bakso Iga', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 20000, img: './img/steak-bakso-iga.jpg', variants: ['Mild', 'Spicy'] },
       { id: 'bks-beranak', name: 'Bakso Beranak dalam Kuah', cat: 'Bakso', subCat: 'Bakso Iga & Beranak', price: 25000, img: './img/bakso-beranak.jpg', variants: ['Mild', 'Spicy'] },
 
-      // CEMILAN
       { id: 'mkn-nasi', name: 'Nasi', cat: 'Cemilan', price: 5000, img: './img/nasi.jpg', variants: ['Porsi'] },
       { id: 'mkn-macaroni-cheese', name: 'Macaroni Cheese', cat: 'Cemilan', price: 7000, img: './img/macaroni-cheese.jpg', variants: ['Original'] },
       { id: 'mkn-sosis-bakar', name: 'Sosis Bakar', cat: 'Cemilan', price: 12000, img: './img/sosis-bakar.jpg', variants: ['Original', 'Pedas'] },
@@ -892,7 +895,6 @@
       { id: 'mkn-mix-platter', name: 'Mix Platter', cat: 'Cemilan', price: 25000, img: './img/mix-platter.jpg', variants: ['Original'] },
       { id: 'mkn-wings', name: 'Fire Chicken Wings', cat: 'Cemilan', price: 25000, img: './img/fire-chicken-wings.jpg', variants: ['Spicy'] },
 
-      // DIMSUM
       { id: 'dms-bakar', name: 'Dimsum Bakar', cat: 'Dimsum', price: 10000, img: './img/dimsum-bakar.jpg', variants: ['Original'] },
       { id: 'dms-ori', name: 'Dimsum Ori', cat: 'Dimsum', price: 15000, img: './img/dimsum-ori.jpg', variants: ['Kukus'] },
       { id: 'dms-mentai', name: 'Dimsum Mentai', cat: 'Dimsum', price: 20000, img: './img/dimsum-mentai.jpg', variants: ['Mentai'] },
@@ -903,7 +905,6 @@
       { id: 'dms-goreng', name: 'Dimsum Goreng', cat: 'Dimsum', price: 25000, img: './img/dimsum-goreng.jpg', variants: ['Goreng'] },
       { id: 'dms-sauce-bakar', name: 'Sauce Dimsum Bakar', cat: 'Dimsum', price: 12000, img: './img/dimsum-bakar.jpg', variants: ['Brown', 'Blackpaper', 'Barbeque', 'Lava', 'Mentai', 'Cheese'] },
 
-      // MINUMAN
       { id: 'fz-rainbow', name: 'Fizz Rainbow', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-rainbow.jpg', variants: ['Regular'] },
       { id: 'fz-sweety', name: 'Fizz Sweety', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-sweety.jpg', variants: ['Regular'] },
       { id: 'fz-blue-blood', name: 'Fizz Blue Blood', cat: 'Minuman', subCat: 'Fizz Drink', price: 12000, img: './img/fizz-blue-blood.jpg', variants: ['Regular'] },
@@ -941,7 +942,6 @@
       { id: 'ns-coklat', name: 'Es Coklat', cat: 'Minuman', subCat: 'Non Soda', price: 10000, img: './img/es-coklat.jpg', variants: ['Es'] },
       { id: 'ns-thaitea', name: 'Thai Tea', cat: 'Minuman', subCat: 'Non Soda', price: 15000, img: './img/thai-tea.jpg', variants: ['Es'] },
 
-      // PAKET GACHOOR (TANPA HARGA CORET)
       { id: 'pkg-twins-a', name: 'Paket Twins A', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 64000, img: './img/paket-twins-a.jpg', variants: ['Standard'] },
       { id: 'pkg-twins-b', name: 'Paket Twins B', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 68000, img: './img/paket-twins-b.jpg', variants: ['Standard'] },
       { id: 'pkg-twins-c', name: 'Paket Twins C', cat: 'Paket Gachoor', subCat: 'Paket Twins', price: 81000, img: './img/paket-twins-c.jpg', variants: ['Standard'] },
@@ -972,7 +972,7 @@
       if (src && src.endsWith('.jpg')) list.push(src.replace(/\.jpg$/i, '.png'));
       if (src && src.endsWith('.png')) list.push(src.replace(/\.png$/i, '.jpg'));
       list.push(FALLBACK_LOGO);
-      return list;
+      return Array.from(new Set(list));
     }
 
     function handleImgFallback(imgEl) {
@@ -1206,7 +1206,7 @@
         const labelCat = m.subCat ? `${m.cat} • ${m.subCat}` : m.cat;
         return `
           <button class="menu-item ${m.id === state.selectedMenuId ? 'selected' : ''}" data-id="${m.id}" type="button">
-            <img class="menu-thumb" src="${imgSrc}" alt="${m.name}" data-fallbacks="${candidates}" data-fb-idx="0" onerror="handleImgFallback(this)" />
+            <img class="menu-thumb" src="${imgSrc}" alt="${m.name}" loading="lazy" data-fallbacks="${candidates}" data-fb-idx="0" onerror="handleImgFallback(this)" />
             <div class="menu-meta">
               <div class="menu-name">${m.name}</div>
               <div class="menu-cat">${labelCat}</div>
@@ -1264,7 +1264,7 @@
       const catalog = getMenuCatalog();
       const item = catalog.find(m => m.id === id);
       if (!item) return;
-      if (!confirm(`Hapus "${item.name}" dari katalog HP ini?`)) return;
+      if (!confirm(`Hapus "${item.name}" dari katalog perangkat ini?`)) return;
       const next = catalog.filter(m => m.id !== id);
       saveMenuCatalog(next);
       if (state.selectedMenuId === id) state.selectedMenuId = next[0]?.id || '';
@@ -1423,6 +1423,16 @@
   </script>
   <script>
     function buildReceiptText(order) {
+      const hiddenVariants = new Set([
+        'regular',
+        'standard',
+        'porsi',
+        'original',
+        'coklat',
+        'hotplate',
+        'kuah merah'
+      ]);
+
       const lines = [
         state.settings.outletName.toUpperCase(),
         `NO ANTREAN : ${order.queueNo || order.id}`,
@@ -1430,17 +1440,31 @@
         `Jam/Plg    : ${order.time} | ${order.customer}`,
         '--------------------------------'
       ];
+
       order.items.forEach(it => {
-        lines.push(`${it.qty}x ${it.name} [${it.variant}] = ${fmtRp(it.unitPrice * it.qty)}`);
+        const rawVar = String(it.variant || '').trim();
+        const lowVar = rawVar.toLowerCase();
+        const lowName = String(it.name || '').toLowerCase();
+        const showVar =
+          rawVar &&
+          !hiddenVariants.has(lowVar) &&
+          !lowName.includes(lowVar);
+
+        const labelVar = showVar ? ` [${rawVar}]` : '';
+        lines.push(`${it.qty}x ${it.name}${labelVar} = ${fmtRp(it.unitPrice * it.qty)}`);
+
         const extra = [];
         if (it.topping) extra.push(`Toping: ${it.topping}`);
         if (it.level && it.level !== 'Level 0') extra.push(it.level);
         if (extra.length) lines.push(`   ${extra.join(', ')}`);
         if (it.note) lines.push(`   Catatan: ${it.note}`);
       });
+
       lines.push('--------------------------------');
       lines.push(`Subtotal : ${fmtRp(order.subtotal)}`);
-      if (order.takeawayFee > 0) lines.push(`Takeaway : ${fmtRp(order.takeawayFee)}${order.foodBoxQty ? ` (${order.foodBoxQty} dus)` : ''}`);
+      if (order.takeawayFee > 0) {
+        lines.push(`Takeaway : ${fmtRp(order.takeawayFee)}${order.foodBoxQty ? ` (${order.foodBoxQty} dus)` : ''}`);
+      }
       if (order.discount > 0) lines.push(`Diskon   : -${fmtRp(order.discount)}`);
       lines.push(`TOTAL    : ${fmtRp(order.total)}`);
       lines.push(`Bayar    : ${order.payMethod} (${fmtRp(order.paid)})`);
@@ -1487,12 +1511,18 @@
           <div style="font-weight:800;color:var(--brand);margin-bottom:6px;">Total: ${fmtRp(q.total)}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button class="btn btn-sm btn-ok" onclick="settleQueue(${idx})" type="button">Lunasi</button>
+            <button class="btn btn-sm btn-accent" onclick="rawbtQueue(${idx})" type="button">RawBT</button>
             <button class="btn btn-sm btn-warn" onclick="editQueueNumber(${idx})" type="button">Ubah No.</button>
             <button class="btn btn-sm" onclick="printQueue(${idx})" type="button">Struk</button>
             <button class="btn btn-sm btn-danger" onclick="removeQueue(${idx})" type="button">Hapus</button>
           </div>
         </div>
       `).join('');
+    }
+
+    function rawbtQueue(idx) {
+      const queue = loadJson(STORAGE_KEYS.QUEUE, []);
+      if (queue[idx]) sendRawBT(buildReceiptText(queue[idx]));
     }
 
     function editQueueNumber(idx) {
@@ -1673,7 +1703,11 @@
       });
       document.getElementById('btnRawBT').addEventListener('click', () => {
         if (!state.cart.length) return showToast('Keranjang kosong');
-        sendRawBT(buildReceiptText(buildOrderObject('PAID', true)));
+        const order = buildOrderObject('PAID', true);
+        const tx = loadJson(STORAGE_KEYS.TX, []);
+        tx.unshift(order);
+        saveJson(STORAGE_KEYS.TX, tx);
+        sendRawBT(buildReceiptText(order));
         resetOrderFormAfterSave();
         renderQueue();
         renderReport();
