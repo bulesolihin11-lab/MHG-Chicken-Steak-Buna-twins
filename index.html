@@ -585,7 +585,7 @@
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
               <button class="btn btn-accent" id="btnPreviewReceipt" type="button">Preview Struk</button>
-              <button class="btn" id="btnRawBT" type="button">Kirim RawBT</button>
+              <button class="btn" id="btnRawBT" type="button">Kirim RawBT (3 Struk)</button>
             </div>
           </div>
         </div>
@@ -741,11 +741,17 @@
         <span>Preview Struk 58mm</span>
         <button class="btn btn-sm" id="btnCloseModal" type="button">Tutup</button>
       </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="btn btn-sm btn-primary" style="flex:1;" data-rmode="customer" type="button">Pelanggan</button>
+        <button class="btn btn-sm" style="flex:1;" data-rmode="bar" type="button">Bar (Minum)</button>
+        <button class="btn btn-sm" style="flex:1;" data-rmode="kitchen" type="button">Dapur</button>
+      </div>
       <div class="receipt-paper" id="receiptPaper"></div>
       <div style="display:flex;gap:6px;margin-top:10px;">
-        <button class="btn btn-primary" style="flex:1;" id="btnPrintNow" type="button">Print Browser</button>
-        <button class="btn btn-accent" style="flex:1;" id="btnModalRawBT" type="button">RawBT</button>
+        <button class="btn btn-primary" style="flex:1;" id="btnPrintNow" type="button">Print</button>
+        <button class="btn btn-accent" style="flex:1;" id="btnModalRawBT" type="button">RawBT (Aktif)</button>
       </div>
+      <button class="btn btn-ok" style="width:100%;margin-top:6px;" id="btnModalRawBT3" type="button">Kirim 3 Struk RawBT</button>
     </div>
   </div>
 
@@ -1030,6 +1036,10 @@
     function isDrinkCategory(cat) {
       const c = String(cat || '').trim().toLowerCase();
       return c === 'minuman' || c.includes('minum') || c.includes('drink') || c.includes('kopi') || c.includes('teh') || c.includes('soda');
+    }
+
+    function isDrinkItem(item) {
+      return isDrinkCategory(item?.cat);
     }
 
     function getToppingSelectIds() {
@@ -1422,49 +1432,47 @@
     }
   </script>
   <script>
-    function buildReceiptText(order) {
-      const hiddenVariants = new Set([
-        'regular',
-        'standard',
-        'porsi',
-        'original',
-        'coklat',
-        'hotplate',
-        'kuah merah'
-      ]);
+  <script>
+    const HIDDEN_VARIANTS = new Set([
+      'regular', 'standard', 'porsi', 'original',
+      'coklat', 'hotplate', 'kuah merah'
+    ]);
 
+    let activeReceiptOrder = null;
+    let activeReceiptMode = 'copy1';
+    let isPrintingThreeRawBT = false;
+
+    function formatOrderItemLine(it) {
+      const rawVar = String(it.variant || '').trim();
+      const lowVar = rawVar.toLowerCase();
+      const lowName = String(it.name || '').toLowerCase();
+      const showVar = rawVar && !HIDDEN_VARIANTS.has(lowVar) && !lowName.includes(lowVar);
+      return `${it.qty}x ${it.name}${showVar ? ` [${rawVar}]` : ''}`;
+    }
+
+    function buildReceiptText(order, copyIndex = 1) {
+      const noAntrean = order.queueNo || order.id;
+      const copyLabel = copyIndex === 2 ? 'STRUK 2 / 3' : copyIndex === 3 ? 'STRUK 3 / 3' : 'STRUK 1 / 3';
       const lines = [
         state.settings.outletName.toUpperCase(),
-        `NO ANTREAN : ${order.queueNo || order.id}`,
+        `=== ${copyLabel} ===`,
+        `NO ANTREAN : ${noAntrean}`,
         `Tipe/Kasir : ${order.orderType} | ${order.kasir}`,
         `Jam/Plg    : ${order.time} | ${order.customer}`,
         '--------------------------------'
       ];
-
-      order.items.forEach(it => {
-        const rawVar = String(it.variant || '').trim();
-        const lowVar = rawVar.toLowerCase();
-        const lowName = String(it.name || '').toLowerCase();
-        const showVar =
-          rawVar &&
-          !hiddenVariants.has(lowVar) &&
-          !lowName.includes(lowVar);
-
-        const labelVar = showVar ? ` [${rawVar}]` : '';
-        lines.push(`${it.qty}x ${it.name}${labelVar} = ${fmtRp(it.unitPrice * it.qty)}`);
-
+      (order.items || []).forEach(it => {
+        const dusTag = order.orderType === 'Takeaway' && !isDrinkItem(it) ? ' [DUS]' : '';
+        lines.push(`${formatOrderItemLine(it)}${dusTag} = ${fmtRp(it.unitPrice * it.qty)}`);
         const extra = [];
         if (it.topping) extra.push(`Toping: ${it.topping}`);
         if (it.level && it.level !== 'Level 0') extra.push(it.level);
         if (extra.length) lines.push(`   ${extra.join(', ')}`);
         if (it.note) lines.push(`   Catatan: ${it.note}`);
       });
-
       lines.push('--------------------------------');
       lines.push(`Subtotal : ${fmtRp(order.subtotal)}`);
-      if (order.takeawayFee > 0) {
-        lines.push(`Takeaway : ${fmtRp(order.takeawayFee)}${order.foodBoxQty ? ` (${order.foodBoxQty} dus)` : ''}`);
-      }
+      if (order.takeawayFee > 0) lines.push(`Takeaway : ${fmtRp(order.takeawayFee)}${order.foodBoxQty ? ` (${order.foodBoxQty} dus)` : ''}`);
       if (order.discount > 0) lines.push(`Diskon   : -${fmtRp(order.discount)}`);
       lines.push(`TOTAL    : ${fmtRp(order.total)}`);
       lines.push(`Bayar    : ${order.payMethod} (${fmtRp(order.paid)})`);
@@ -1475,43 +1483,61 @@
       return lines.join('\n');
     }
 
-    function openReceiptModal(order) {
-      const txt = buildReceiptText(order);
+    function getCopyNumberFromMode(mode) {
+      return (mode === 'copy2' || mode === 'bar') ? 2 : (mode === 'copy3' || mode === 'kitchen') ? 3 : 1;
+    }
+
+    function renderReceiptModalContent() {
+      if (!activeReceiptOrder) return;
+      const copyNum = getCopyNumberFromMode(activeReceiptMode);
+      const txt = buildReceiptText(activeReceiptOrder, copyNum);
       document.getElementById('receiptPaper').textContent = txt;
       document.getElementById('printArea').textContent = txt;
+      document.querySelectorAll('[data-rmode]').forEach(btn => {
+        btn.classList.toggle('btn-primary', getCopyNumberFromMode(btn.dataset.rmode) === copyNum);
+      });
+    }
+
+    function openReceiptModal(order, mode = 'copy1') {
+      activeReceiptOrder = order;
+      activeReceiptMode = mode;
+      renderReceiptModalContent();
       document.getElementById('receiptModal').classList.add('open');
     }
 
     function sendRawBT(text) {
-      const encoded = encodeURIComponent(text);
-      window.location.href = `rawbt:${encoded}`;
+      window.location.href = `rawbt:${encodeURIComponent(text)}`;
+    }
+
+    function printThreeReceiptsRawBT(order) {
+      if (!order) return;
+      if (isPrintingThreeRawBT) return showToast('Sedang mengirim 3 struk, tunggu sebentar...');
+      const lockedNo = order.queueNo || order.id;
+      const lockedOrder = { ...order, id: lockedNo, queueNo: lockedNo };
+      isPrintingThreeRawBT = true;
+      [1, 2, 3].forEach((copyNum, idx) => {
+        setTimeout(() => {
+          sendRawBT(buildReceiptText(lockedOrder, copyNum));
+          if (idx === 2) setTimeout(() => { isPrintingThreeRawBT = false; }, 600);
+        }, idx * 1250);
+      });
+      showToast(`Mengirim 3 struk (${lockedNo}) ke RawBT...`);
     }
 
     function renderQueue() {
       const queue = loadJson(STORAGE_KEYS.QUEUE, []);
       const wrap = document.getElementById('queueList');
-      if (!queue.length) {
-        wrap.innerHTML = '<div style="color:var(--muted);font-size:12px;">Belum ada antrean aktif.</div>';
-        return;
-      }
+      if (!queue.length) return (wrap.innerHTML = '<div style="color:var(--muted);font-size:12px;">Belum ada antrean aktif.</div>');
       wrap.innerHTML = queue.map((q, idx) => `
         <div class="q-card">
-          <div class="q-head">
-            <span class="queue-num-badge">${q.queueNo || q.id}</span>
-            <span class="pill">ANTREAN</span>
-          </div>
+          <div class="q-head"><span class="queue-num-badge">${q.queueNo || q.id}</span><span class="pill">ANTREAN</span></div>
           <div style="margin-top:6px;font-weight:800;font-size:13px;">${q.customer}</div>
           <small style="color:var(--muted);">${q.time} • Kasir: ${q.kasir} • ${q.orderType}</small>
-          <div style="margin:6px 0;font-size:12px;">
-            ${q.items.map(i => {
-              const info = [i.topping ? `Toping: ${i.topping}` : '', i.level && i.level !== 'Level 0' ? i.level : ''].filter(Boolean).join(', ');
-              return `• ${i.qty}x ${i.name} [${i.variant}]${info ? ` (${info})` : ''}`;
-            }).join('<br>')}
-          </div>
+          <div style="margin:6px 0;font-size:12px;">${q.items.map(i => `• ${formatOrderItemLine(i)}`).join('<br>')}</div>
           <div style="font-weight:800;color:var(--brand);margin-bottom:6px;">Total: ${fmtRp(q.total)}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button class="btn btn-sm btn-ok" onclick="settleQueue(${idx})" type="button">Lunasi</button>
-            <button class="btn btn-sm btn-accent" onclick="rawbtQueue(${idx})" type="button">RawBT</button>
+            <button class="btn btn-sm btn-accent" onclick="rawbtThreeQueue(${idx})" type="button">3 Struk</button>
             <button class="btn btn-sm btn-warn" onclick="editQueueNumber(${idx})" type="button">Ubah No.</button>
             <button class="btn btn-sm" onclick="printQueue(${idx})" type="button">Struk</button>
             <button class="btn btn-sm btn-danger" onclick="removeQueue(${idx})" type="button">Hapus</button>
@@ -1520,337 +1546,173 @@
       `).join('');
     }
 
-    function rawbtQueue(idx) {
-      const queue = loadJson(STORAGE_KEYS.QUEUE, []);
-      if (queue[idx]) sendRawBT(buildReceiptText(queue[idx]));
-    }
-
+    function rawbtThreeQueue(idx) { const q = loadJson(STORAGE_KEYS.QUEUE, []); if (q[idx]) printThreeReceiptsRawBT(q[idx]); }
     function editQueueNumber(idx) {
       const queue = loadJson(STORAGE_KEYS.QUEUE, []);
       const item = queue[idx];
       if (!item) return;
-      const input = prompt('Masukkan nomor antrean baru (contoh: 1 atau 001):', (item.queueNo || item.id).replace(/^#/, ''));
+      const input = prompt('Nomor antrean baru:', (item.queueNo || item.id).replace(/^#/, ''));
       if (input === null) return;
-      const formatted = formatQueueCode(input);
-      item.queueNo = formatted;
-      item.id = formatted;
-      saveJson(STORAGE_KEYS.QUEUE, queue);
-      renderQueue();
-      showToast(`Nomor antrean diubah jadi ${formatted}`);
+      const f = formatQueueCode(input);
+      item.queueNo = f; item.id = f;
+      saveJson(STORAGE_KEYS.QUEUE, queue); renderQueue();
     }
-
     function settleQueue(idx) {
       const queue = loadJson(STORAGE_KEYS.QUEUE, []);
-      const item = queue[idx];
+      const item = queue.splice(idx, 1)[0];
       if (!item) return;
-      queue.splice(idx, 1);
       saveJson(STORAGE_KEYS.QUEUE, queue);
       item.status = 'PAID';
-      const tx = loadJson(STORAGE_KEYS.TX, []);
-      tx.unshift(item);
-      saveJson(STORAGE_KEYS.TX, tx);
-      renderQueue();
-      renderReport();
-      showToast(`${item.queueNo || item.id} lunas`);
+      const tx = loadJson(STORAGE_KEYS.TX, []); tx.unshift(item); saveJson(STORAGE_KEYS.TX, tx);
+      renderQueue(); renderReport();
     }
-    function printQueue(idx) {
-      const queue = loadJson(STORAGE_KEYS.QUEUE, []);
-      if (queue[idx]) openReceiptModal(queue[idx]);
-    }
-    function removeQueue(idx) {
-      const queue = loadJson(STORAGE_KEYS.QUEUE, []);
-      queue.splice(idx, 1);
-      saveJson(STORAGE_KEYS.QUEUE, queue);
-      renderQueue();
-    }
+    function printQueue(idx) { const q = loadJson(STORAGE_KEYS.QUEUE, []); if (q[idx]) openReceiptModal(q[idx], 'copy1'); }
+    function removeQueue(idx) { const q = loadJson(STORAGE_KEYS.QUEUE, []); q.splice(idx, 1); saveJson(STORAGE_KEYS.QUEUE, q); renderQueue(); }
 
     function renderReport() {
       const tx = loadJson(STORAGE_KEYS.TX, []);
       const totalOmzet = tx.reduce((s, t) => s + Number(t.total || 0), 0);
       const cashTotal = tx.filter(t => t.payMethod === 'Cash').reduce((s, t) => s + Number(t.total || 0), 0);
       const nonCashTotal = totalOmzet - cashTotal;
-
-      const byKasir = {};
-      tx.forEach(t => {
-        const k = t.kasir || 'Kasir';
-        if (!byKasir[k]) byKasir[k] = { count: 0, total: 0 };
-        byKasir[k].count += 1;
-        byKasir[k].total += Number(t.total || 0);
-      });
-
       document.getElementById('kpiGrid').innerHTML = `
         <div class="kpi"><small>Transaksi Lunas</small><strong>${tx.length}</strong></div>
         <div class="kpi"><small>Total Omzet</small><strong>${fmtRp(totalOmzet)}</strong></div>
         <div class="kpi"><small>Cash</small><strong>${fmtRp(cashTotal)}</strong></div>
         <div class="kpi"><small>QRIS / Transfer</small><strong>${fmtRp(nonCashTotal)}</strong></div>
       `;
-
-      const kasirLines = Object.entries(byKasir).map(([k, v]) => `- ${k}: ${v.count} trx | ${fmtRp(v.total)}`);
-      const recap = [
-        `REKAP OMZET ${state.settings.outletName.toUpperCase()} (${new Date().toLocaleDateString('id-ID')})`,
-        `Transaksi : ${tx.length}`,
-        `Cash      : ${fmtRp(cashTotal)}`,
-        `Non-Cash  : ${fmtRp(nonCashTotal)}`,
-        `TOTAL     : ${fmtRp(totalOmzet)}`,
-        ...(kasirLines.length ? ['--- Per Kasir (Serah Terima) ---', ...kasirLines] : [])
-      ].join('\n');
-      document.getElementById('recapOutput').value = recap;
-
-      const tbody = document.getElementById('txTableBody');
-      tbody.innerHTML = tx.map((t, i) => `
-        <tr>
-          <td>${t.time}</td>
-          <td><strong>${t.queueNo || t.id}</strong></td>
-          <td>${t.kasir}</td>
-          <td>${t.orderType} / ${t.payMethod}</td>
-          <td>${fmtRp(t.total)}</td>
-          <td><span class="pill paid">${t.status}</span></td>
-          <td><button class="btn btn-sm" onclick="reprintTx(${i})" type="button">Struk</button></td>
-        </tr>
+      document.getElementById('recapOutput').value = `REKAP ${state.settings.outletName.toUpperCase()}\nTrx: ${tx.length} | Cash: ${fmtRp(cashTotal)} | Non-Cash: ${fmtRp(nonCashTotal)} | TOTAL: ${fmtRp(totalOmzet)}`;
+      document.getElementById('txTableBody').innerHTML = tx.map((t, i) => `
+        <tr><td>${t.time}</td><td><strong>${t.queueNo || t.id}</strong></td><td>${t.kasir}</td><td>${t.orderType}/${t.payMethod}</td><td>${fmtRp(t.total)}</td><td><span class="pill paid">${t.status}</span></td><td><button class="btn btn-sm" onclick="reprintTx(${i})" type="button">Struk</button></td></tr>
       `).join('');
-
       const archives = loadJson(STORAGE_KEYS.ARCHIVE, []);
       document.getElementById('archiveList').innerHTML = archives.length
-        ? archives.map(a => `<div class="cart-row"><div><strong>${a.date} • Tutup Kasir</strong><small>${a.count} trx • Total ${fmtRp(a.total)}</small></div></div>`).join('')
+        ? archives.map(a => `<div class="cart-row"><div><strong>${a.date}</strong><small>${a.count} trx • ${fmtRp(a.total)}</small></div></div>`).join('')
         : '<div style="color:var(--muted);font-size:12px;">Belum ada arsip tutup kasir.</div>';
     }
-
-    function reprintTx(idx) {
-      const tx = loadJson(STORAGE_KEYS.TX, []);
-      if (tx[idx]) openReceiptModal(tx[idx]);
-    }
-
+    function reprintTx(idx) { const tx = loadJson(STORAGE_KEYS.TX, []); if (tx[idx]) openReceiptModal(tx[idx], 'copy1'); }
+  </script>
+  <script>
     function applyRoleUI() {
       const labels = { kasir: 'Kasir', manager: 'Manager', owner: 'Owner' };
       document.getElementById('roleBadge').textContent = `Role: ${labels[state.role] || 'Kasir'}`;
-      const isPrivileged = state.role !== 'kasir';
-      document.getElementById('ownerSettingsCard').style.display = isPrivileged ? 'block' : 'none';
-      document.getElementById('menuManagerCard').style.display = isPrivileged ? 'block' : 'none';
+      const ok = state.role !== 'kasir';
+      document.getElementById('ownerSettingsCard').style.display = ok ? 'block' : 'none';
+      document.getElementById('menuManagerCard').style.display = ok ? 'block' : 'none';
     }
 
     function bindEvents() {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
-        });
-      });
-
-      document.getElementById('searchMenu').addEventListener('input', e => {
-        state.search = e.target.value;
-        renderMenu();
-      });
-
-      document.getElementById('mgrSearchMenu').addEventListener('input', e => {
-        state.mgrSearch = e.target.value;
-        renderMenuManager();
-      });
-
-      document.getElementById('btnJumpCart').addEventListener('click', () => {
-        document.getElementById('cartSection').scrollIntoView({ behavior: 'smooth' });
-      });
-
-      document.getElementById('btnResetForm').addEventListener('click', () => {
-        resetItemForm(true);
-        showToast('Form item di-reset');
-      });
-
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      }));
+      document.getElementById('searchMenu').addEventListener('input', e => { state.search = e.target.value; renderMenu(); });
+      document.getElementById('mgrSearchMenu').addEventListener('input', e => { state.mgrSearch = e.target.value; renderMenuManager(); });
+      document.getElementById('btnJumpCart').addEventListener('click', () => document.getElementById('cartSection').scrollIntoView({ behavior: 'smooth' }));
+      document.getElementById('btnResetForm').addEventListener('click', () => { resetItemForm(true); showToast('Form di-reset'); });
       document.getElementById('btnManualQueue').addEventListener('click', () => {
-        const current = state.oneTimeQueueOverride || peekNextQueueNumber();
-        const ans = prompt('Ubah nomor antrean untuk order ini saja (contoh: 1 atau 001):', current.replace(/^#/, ''));
+        const ans = prompt('Nomor antrean order ini:', (state.oneTimeQueueOverride || peekNextQueueNumber()).replace(/^#/, ''));
         if (ans === null) return;
-        state.oneTimeQueueOverride = formatQueueCode(ans);
-        updateQueueBadgeUI();
-        showToast(`Order ini pakai ${state.oneTimeQueueOverride}`);
+        state.oneTimeQueueOverride = formatQueueCode(ans); updateQueueBadgeUI();
       });
-
       document.getElementById('btnAddToCart').addEventListener('click', addCurrentItemToCart);
-      document.getElementById('btnClearCart').addEventListener('click', () => {
-        state.oneTimeQueueOverride = null;
-        resetOrderFormAfterSave();
-        showToast('Keranjang & form di-reset');
-      });
-
-      document.querySelectorAll('#orderTypeGroup .seg-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          state.orderType = b.dataset.val;
-          document.querySelectorAll('#orderTypeGroup .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-          renderCart();
-        });
-      });
-      document.querySelectorAll('#payMethodGroup .seg-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          state.payMethod = b.dataset.val;
-          document.querySelectorAll('#payMethodGroup .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-        });
-      });
-
-      ['discountInput', 'paidInput'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderCart);
-      });
-
+      document.getElementById('btnClearCart').addEventListener('click', () => { state.oneTimeQueueOverride = null; resetOrderFormAfterSave(); });
+      document.querySelectorAll('#orderTypeGroup .seg-btn').forEach(b => b.addEventListener('click', () => {
+        state.orderType = b.dataset.val;
+        document.querySelectorAll('#orderTypeGroup .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderCart();
+      }));
+      document.querySelectorAll('#payMethodGroup .seg-btn').forEach(b => b.addEventListener('click', () => {
+        state.payMethod = b.dataset.val;
+        document.querySelectorAll('#payMethodGroup .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+      }));
+      ['discountInput', 'paidInput'].forEach(id => document.getElementById(id).addEventListener('input', renderCart));
       document.getElementById('btnSaveQueue').addEventListener('click', () => recordSaleOrder('QUEUE'));
-      document.getElementById('btnPayNow').addEventListener('click', () => {
-        const order = recordSaleOrder('PAID');
-        if (order) openReceiptModal(order);
-      });
-
+      document.getElementById('btnPayNow').addEventListener('click', () => { const o = recordSaleOrder('PAID'); if (o) openReceiptModal(o, 'copy1'); });
       document.getElementById('btnPreviewReceipt').addEventListener('click', () => {
         if (!state.cart.length) return showToast('Keranjang kosong');
-        openReceiptModal(buildOrderObject('PREVIEW', false));
+        openReceiptModal(buildOrderObject('PREVIEW', false), 'copy1');
       });
       document.getElementById('btnRawBT').addEventListener('click', () => {
         if (!state.cart.length) return showToast('Keranjang kosong');
         const order = buildOrderObject('PAID', true);
-        const tx = loadJson(STORAGE_KEYS.TX, []);
-        tx.unshift(order);
-        saveJson(STORAGE_KEYS.TX, tx);
-        sendRawBT(buildReceiptText(order));
-        resetOrderFormAfterSave();
-        renderQueue();
-        renderReport();
+        const tx = loadJson(STORAGE_KEYS.TX, []); tx.unshift(order); saveJson(STORAGE_KEYS.TX, tx);
+        resetOrderFormAfterSave(); renderQueue(); renderReport(); printThreeReceiptsRawBT(order);
       });
-
+      document.querySelectorAll('[data-rmode]').forEach(btn => btn.addEventListener('click', () => { activeReceiptMode = btn.dataset.rmode; renderReceiptModalContent(); }));
       document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('receiptModal').classList.remove('open'));
       document.getElementById('btnPrintNow').addEventListener('click', () => window.print());
-      document.getElementById('btnModalRawBT').addEventListener('click', () => sendRawBT(document.getElementById('receiptPaper').textContent));
-
+      document.getElementById('btnModalRawBT').addEventListener('click', () => { if (activeReceiptOrder) sendRawBT(buildReceiptText(activeReceiptOrder, getCopyNumberFromMode(activeReceiptMode))); });
+      document.getElementById('btnModalRawBT3').addEventListener('click', () => { if (activeReceiptOrder) printThreeReceiptsRawBT(activeReceiptOrder); });
       document.getElementById('btnSwitchRole').addEventListener('click', () => document.getElementById('roleModal').classList.add('open'));
       document.getElementById('btnCloseRoleModal').addEventListener('click', () => document.getElementById('roleModal').classList.remove('open'));
       document.getElementById('btnConfirmRole').addEventListener('click', () => {
         const role = document.getElementById('roleSelect').value;
-        const pin = document.getElementById('pinInput').value.trim();
-        if (pin !== PINS[role]) return showToast('PIN salah');
-        state.role = role;
-        document.getElementById('pinInput').value = '';
-        document.getElementById('roleModal').classList.remove('open');
-        applyRoleUI();
-        showToast(`Masuk sebagai ${role}`);
+        if (document.getElementById('pinInput').value.trim() !== PINS[role]) return showToast('PIN salah');
+        state.role = role; document.getElementById('pinInput').value = '';
+        document.getElementById('roleModal').classList.remove('open'); applyRoleUI();
       });
-
       document.getElementById('btnAddCustomMenu').addEventListener('click', () => {
         const name = document.getElementById('mgrMenuName').value.trim();
         const cat = document.getElementById('mgrMenuCat').value;
         const price = Number(document.getElementById('mgrMenuPrice').value);
-        const variants = (document.getElementById('mgrMenuVariants').value || 'Standard')
-          .split(',')
-          .map(v => v.trim())
-          .filter(Boolean);
-        if (!name) return showToast('Nama menu wajib diisi');
-        if (!Number.isFinite(price) || price <= 0) return showToast('Harga harus lebih dari 0');
-
+        if (!name || !price) return showToast('Lengkapi nama & harga');
         const catalog = getMenuCatalog();
-        const newItem = {
-          id: 'custom-' + Date.now(),
-          name,
-          cat,
-          price,
-          img: FALLBACK_LOGO,
-          variants: variants.length ? variants : ['Standard']
-        };
-        catalog.push(newItem);
-        saveMenuCatalog(catalog);
-
-        document.getElementById('mgrMenuName').value = '';
-        document.getElementById('mgrMenuPrice').value = '';
-        state.category = cat;
-        state.selectedMenuId = newItem.id;
-        renderCategories();
-        renderSubCatBar();
-        renderMenu();
-        renderMenuManager();
-        resetItemForm(true);
-        showToast(`Menu "${name}" ditambahkan`);
+        const item = { id: 'custom-' + Date.now(), name, cat, price, img: FALLBACK_LOGO, variants: ['Standard'] };
+        catalog.push(item); saveMenuCatalog(catalog);
+        state.category = cat; state.selectedMenuId = item.id;
+        renderCategories(); renderSubCatBar(); renderMenu(); renderMenuManager(); resetItemForm(true);
       });
-
       document.getElementById('btnResetMenuCatalog').addEventListener('click', () => {
-        if (!confirm('Kembalikan semua menu & harga ke bawaan?')) return;
+        if (!confirm('Reset katalog menu?')) return;
         localStorage.removeItem(STORAGE_KEYS.CATALOG);
-        const fresh = getMenuCatalog();
-        state.category = 'Mie Gacor';
-        state.selectedMenuId = fresh[0]?.id || '';
-        renderCategories();
-        renderSubCatBar();
-        renderMenu();
-        renderMenuManager();
-        resetItemForm(true);
-        showToast('Katalog menu di-reset ke bawaan');
+        renderCategories(); renderSubCatBar(); renderMenu(); renderMenuManager(); resetItemForm(true);
       });
-
       document.getElementById('btnRefreshQueue').addEventListener('click', renderQueue);
       document.getElementById('btnCopyRecap').addEventListener('click', async () => {
-        const txt = document.getElementById('recapOutput').value;
-        try { await navigator.clipboard.writeText(txt); showToast('Rekap disalin'); }
-        catch { showToast('Salin manual dari kotak rekap'); }
+        try { await navigator.clipboard.writeText(document.getElementById('recapOutput').value); showToast('Rekap disalin'); }
+        catch { showToast('Salin manual'); }
       });
-
       document.getElementById('btnCloseShift').addEventListener('click', () => {
         const tx = loadJson(STORAGE_KEYS.TX, []);
-        if (!tx.length) return showToast('Tidak ada transaksi untuk ditutup');
+        if (!tx.length) return showToast('Tidak ada transaksi');
         const archives = loadJson(STORAGE_KEYS.ARCHIVE, []);
-        archives.unshift({
-          date: new Date().toISOString().slice(0, 10),
-          count: tx.length,
-          total: tx.reduce((s, t) => s + Number(t.total || 0), 0)
-        });
-        saveJson(STORAGE_KEYS.ARCHIVE, archives);
-        saveJson(STORAGE_KEYS.TX, []);
-        resetQueueSequenceOnCloseShift();
-        renderReport();
-        showToast('Tutup kasir selesai • Antrean reset ke #001');
+        archives.unshift({ date: new Date().toISOString().slice(0, 10), count: tx.length, total: tx.reduce((s, t) => s + Number(t.total || 0), 0) });
+        saveJson(STORAGE_KEYS.ARCHIVE, archives); saveJson(STORAGE_KEYS.TX, []);
+        resetQueueSequenceOnCloseShift(); renderReport(); showToast('Tutup kasir selesai');
       });
-
       document.getElementById('btnExportJson').addEventListener('click', () => {
-        const payload = {
-          tx: loadJson(STORAGE_KEYS.TX, []),
-          queue: loadJson(STORAGE_KEYS.QUEUE, []),
-          archive: loadJson(STORAGE_KEYS.ARCHIVE, []),
-          catalog: getMenuCatalog(),
-          settings: state.settings
-        };
+        const payload = { tx: loadJson(STORAGE_KEYS.TX, []), queue: loadJson(STORAGE_KEYS.QUEUE, []), archive: loadJson(STORAGE_KEYS.ARCHIVE, []), catalog: getMenuCatalog(), settings: state.settings };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `buna-twins-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const a = document.createElement('a'); a.href = url; a.download = `buna-twins-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
       });
-
       document.getElementById('btnImportJsonTrigger').addEventListener('click', () => document.getElementById('importJsonInput').click());
       document.getElementById('importJsonInput').addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+        const file = e.target.files?.[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const data = JSON.parse(reader.result);
-            if (Array.isArray(data.tx)) saveJson(STORAGE_KEYS.TX, data.tx);
-            if (Array.isArray(data.queue)) saveJson(STORAGE_KEYS.QUEUE, data.queue);
-            if (Array.isArray(data.archive)) saveJson(STORAGE_KEYS.ARCHIVE, data.archive);
-            if (Array.isArray(data.catalog)) saveMenuCatalog(data.catalog);
-            if (data.settings) { state.settings = data.settings; saveJson(STORAGE_KEYS.SETTINGS, data.settings); }
-            renderCategories(); renderMenu(); renderMenuManager(); renderQueue(); renderReport();
-            showToast('Backup di-import');
-          } catch { showToast('File JSON tidak valid'); }
+            const d = JSON.parse(reader.result);
+            if (Array.isArray(d.tx)) saveJson(STORAGE_KEYS.TX, d.tx);
+            if (Array.isArray(d.queue)) saveJson(STORAGE_KEYS.QUEUE, d.queue);
+            if (Array.isArray(d.archive)) saveJson(STORAGE_KEYS.ARCHIVE, d.archive);
+            if (Array.isArray(d.catalog)) saveMenuCatalog(d.catalog);
+            if (d.settings) { state.settings = d.settings; saveJson(STORAGE_KEYS.SETTINGS, d.settings); }
+            renderCategories(); renderMenu(); renderMenuManager(); renderQueue(); renderReport(); showToast('Backup di-import');
+          } catch { showToast('JSON tidak valid'); }
         };
         reader.readAsText(file);
       });
-
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
         [STORAGE_KEYS.TX, STORAGE_KEYS.QUEUE, STORAGE_KEYS.ARCHIVE, STORAGE_KEYS.QUEUE_SEQ].forEach(k => localStorage.removeItem(k));
-        state.oneTimeQueueOverride = null;
-        updateQueueBadgeUI();
-        renderQueue(); renderReport(); showToast('Data lokal di-reset');
+        state.oneTimeQueueOverride = null; updateQueueBadgeUI(); renderQueue(); renderReport(); showToast('Data lokal di-reset');
       });
-
       document.getElementById('btnSaveOutlet').addEventListener('click', () => {
         state.settings.outletName = document.getElementById('outletNameInput').value.trim() || 'Buna Twins';
         state.settings.footerNote = document.getElementById('outletNoteInput').value.trim() || 'Terima kasih!';
-        saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-        showToast('Pengaturan tersimpan');
+        saveJson(STORAGE_KEYS.SETTINGS, state.settings); showToast('Pengaturan tersimpan');
       });
     }
 
@@ -1859,17 +1721,8 @@
       document.getElementById('kasirName').value = localStorage.getItem(STORAGE_KEYS.KASIR) || '';
       document.getElementById('outletNameInput').value = state.settings.outletName;
       document.getElementById('outletNoteInput').value = state.settings.footerNote;
-      resetItemForm(true);
-      renderCategories();
-      renderSubCatBar();
-      renderMenu();
-      renderMenuManager();
-      renderCart();
-      updateQueueBadgeUI();
-      renderQueue();
-      renderReport();
-      applyRoleUI();
-      bindEvents();
+      resetItemForm(true); renderCategories(); renderSubCatBar(); renderMenu(); renderMenuManager();
+      renderCart(); updateQueueBadgeUI(); renderQueue(); renderReport(); applyRoleUI(); bindEvents();
     })();
   </script>
 </body>
