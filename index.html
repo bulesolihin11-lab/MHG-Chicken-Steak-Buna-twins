@@ -785,6 +785,8 @@
     const TAKEAWAY_FEE = 2000;
     const PINS = { kasir: '1111', manager: '2222', owner: '9999' };
     const FALLBACK_LOGO = './1796833454104.jpg';
+    const RECEIPT_LOGO = './1798728072094.JPG';
+    const OUTLET_ADDRESS = 'Jl. Raya Siliwangi No.54, Caringin, Kec. Cicurug, Kabupaten Sukabumi, Jawa Barat 43359, Indonesia';
 
     const TOPPINGS = [
       { name: 'Tanpa Toping', price: 0 },
@@ -1306,7 +1308,8 @@
 
     function calcTotals() {
       const subtotal = state.cart.reduce((s, it) => s + it.unitPrice * it.qty, 0);
-      const takeawayFee = state.cart.length && state.orderType === 'Takeaway' ? TAKEAWAY_FEE : 0;
+      const takeawayFee = state.orderType === 'Takeaway' ? state.cart.reduce((s, it) => String(it.cat || '').toLowerCase().includes('minum') ? s : s + Number(it.qty || 1) * TAKEAWAY_FEE, 0) : 0;
+      
       const discount = Math.max(0, Number(document.getElementById('discountInput').value || 0));
       const total = Math.max(0, subtotal + takeawayFee - discount);
       const paid = Math.max(0, Number(document.getElementById('paidInput').value || 0));
@@ -1401,11 +1404,10 @@
       renderReport();
       return order;
     }
-  </script>
-  <script>
     function buildReceiptText(order) {
       const lines = [
         state.settings.outletName.toUpperCase(),
+        state.settings.outletAddress || OUTLET_ADDRESS,
         `NO ANTREAN : ${order.queueNo || order.id}`,
         `Tipe/Kasir : ${order.orderType} | ${order.kasir}`,
         `Jam/Plg    : ${order.time} | ${order.customer}`,
@@ -1434,8 +1436,10 @@
 
     function openReceiptModal(order) {
       const txt = buildReceiptText(order);
-      document.getElementById('receiptPaper').textContent = txt;
-      document.getElementById('printArea').textContent = txt;
+        const logoHtml = `<img src="${RECEIPT_LOGO}" alt="Logo MHG Buna Twins" style="display:block;max-width:96px;max-height:96px;margin:0 auto 6px;object-fit:contain;" />`;
+        const safeTxt = txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      document.getElementById('receiptPaper').innerHTML = `${logoHtml}<pre style="margin:0;white-space:pre-wrap;font:inherit;">${safeTxt}</pre>`;
+      document.getElementById('printArea').innerHTML = `<div class="receipt-paper">${logoHtml}<pre style="margin:0;white-space:pre-wrap;font:inherit;">${safeTxt}</pre></div>`;
       document.getElementById('receiptModal').classList.add('open');
     }
 
