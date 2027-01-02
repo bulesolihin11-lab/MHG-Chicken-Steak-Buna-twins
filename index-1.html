@@ -1082,6 +1082,88 @@ document.addEventListener('DOMContentLoaded', () => {
   renderQueueBadge();
   renderQueueList();
 });
+/* =========================================================
+   KUNCI OWNER + ANTI-HAPUS PESANAN (LOCAL / UI GUARD)
+   ========================================================= */
+
+const OWNER_AUTH_KEY = 'bt_pos_owner_pin_v1';
+const OWNER_AUDIT_KEY = 'bt_pos_owner_audit_v1';
+const DEFAULT_OWNER_PIN = '1234'; // Ganti sesuai sandi owner kamu
+
+function getOwnerPin() {
+  try {
+    return localStorage.getItem(OWNER_AUTH_KEY) || DEFAULT_OWNER_PIN;
+  } catch (_) {
+    return DEFAULT_OWNER_PIN;
+  }
+}
+
+function setOwnerPin(newPin, currentPin) {
+  if (String(currentPin || '') !== String(getOwnerPin())) {
+    return { ok: false, message: 'PIN Owner lama salah.' };
+  }
+  const clean = String(newPin || '').trim();
+  if (clean.length < 4) {
+    return { ok: false, message: 'PIN baru minimal 4 karakter.' };
+  }
+  try {
+    localStorage.setItem(OWNER_AUTH_KEY, clean);
+    return { ok: true, message: 'PIN Owner berhasil diperbarui.' };
+  } catch (_) {
+    return { ok: false, message: 'Gagal menyimpan PIN.' };
+  }
+}
+
+function logOwnerAction(action, detail = {}) {
+  try {
+    const logs = JSON.parse(localStorage.getItem(OWNER_AUDIT_KEY) || '[]');
+    logs.unshift({
+      at: new Date().toISOString(),
+      action,
+      detail
+    });
+    localStorage.setItem(OWNER_AUDIT_KEY, JSON.stringify(logs.slice(0, 200)));
+  } catch (_) {}
+}
+
+function verifyOwnerAccess(reason = 'Akses Owner') {
+  const input = window.prompt(`${reason}\nMasukkan kata sandi / PIN Owner:`);
+  if (input === null) return false;
+  if (String(input).trim() === String(getOwnerPin())) {
+    logOwnerAction('UNLOCK_SUCCESS', { reason });
+    return true;
+  }
+  alert('Kata sandi Owner salah.');
+  logOwnerAction('UNLOCK_FAILED', { reason });
+  return false;
+}
+
+// Cegah kasir menghapus pesanan sembarangan; wajib PIN Owner + alasan
+function deleteQueueOrderProtected(orderId) {
+  const idx = queueState.items.findIndex((it) => String(it.id) === String(orderId));
+  if (idx === -1) return { ok: false, message: 'Pesanan tidak ditemukan.' };
+
+  if (!verifyOwnerAccess('Hapus pesanan (cegah salah input dobel)')) {
+    return { ok: false, message: 'Dibatalkan: butuh kata sandi Owner.' };
+  }
+
+  const reason = window.prompt('Alasan hapus (misal: salah input pembeli 2x):') || 'Tanpa keterangan';
+  const [removed] = queueState.items.splice(idx, 1);
+  saveQueueState();
+  renderQueueList();
+  logOwnerAction('DELETE_ORDER', {
+    orderId: removed.id,
+    queueNo: removed.queueNo,
+    reason
+  });
+  return { ok: true, message: 'Pesanan dihapus oleh Owner.' };
+}
+
+// Bungkus aksi sensitif (pengaturan / reset / buka panel owner)
+function guardedOwnerAction(reason, fn) {
+  if (!verifyOwnerAccess(reason)) return;
+  if (typeof fn === 'function') return fn();
+}
 
    const LEVELS = [
       { label: 'Level 0', price: 0 },
