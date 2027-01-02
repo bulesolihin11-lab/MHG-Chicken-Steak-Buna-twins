@@ -1083,78 +1083,111 @@ document.addEventListener('DOMContentLoaded', () => {
   renderQueueList();
 });
  /* =========================================================
-   TOMBOL HAPUS DI SAMPING STRUK (KHUSUS OWNER + PIN)
+   HOOK AKHIR: KUNCI ROLE OWNER + HAPUS TRANSAKSI BER-PIN
    ========================================================= */
 (function () {
-  const OWNER_PIN_KEY = 'bt_pos_owner_pin_v1';
-  const OWNER_LOG_KEY = 'bt_pos_owner_audit_v1';
+  const PIN_KEY = 'bt_pos_owner_pin_v1';
+  const LOG_KEY = 'bt_pos_owner_audit_v1';
   const DEFAULT_PIN = '1234';
 
   function getPin() {
-    try { return localStorage.getItem(OWNER_PIN_KEY) || DEFAULT_PIN; } catch (_) { return DEFAULT_PIN; }
+    try {
+      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    } catch (_) {
+      return DEFAULT_PIN;
+    }
   }
 
-  function cekPinOwner(label) {
-    const masuk = window.prompt(`${label}\nMasukkan PIN / sandi Owner:`);
-    if (masuk === null) return false;
-    if (String(masuk).trim() === String(getPin())) return true;
+  function mintaPinOwner(judul) {
+    const inp = window.prompt(`${judul}\nMasukkan PIN / sandi Owner:`);
+    if (inp === null) return false;
+    if (String(inp).trim() === String(getPin())) return true;
     alert('PIN Owner salah.');
     return false;
   }
 
-  function isOwnerModeActive() {
-    const badge = Array.from(document.querySelectorAll('button, span, a')).find((el) =>
-      /Role:\s*Owner/i.test((el.textContent || '').trim())
+  function isOwnerNow() {
+    const el = Array.from(document.querySelectorAll('button, span, a')).find((n) =>
+      /Role:\s*Owner/i.test((n.textContent || '').trim())
     );
-    return Boolean(badge);
+    return Boolean(el);
   }
 
-  function pasangTombolHapusDiBaris() {
-    const ownerAktif = isOwnerModeActive();
+  function pasangHapusDiLaporan() {
+    const ownerAktif = isOwnerNow();
 
     document.querySelectorAll('table tbody tr').forEach((tr) => {
-      const tombolStruk = Array.from(tr.querySelectorAll('button')).find((b) =>
+      const btnStruk = Array.from(tr.querySelectorAll('button')).find((b) =>
         /^struk$/i.test((b.textContent || '').trim())
       );
-      if (!tombolStruk) return;
+      if (!btnStruk) return;
 
-      let btnHapus = tr.querySelector('.bt-row-hapus-owner');
-      if (!btnHapus) {
-        btnHapus = document.createElement('button');
-        btnHapus.type = 'button';
-        btnHapus.className = 'bt-row-hapus-owner';
-        btnHapus.textContent = 'Hapus';
-        btnHapus.style.cssText =
+      let btnDel = tr.querySelector('.bt-del-owner-row');
+      if (!btnDel) {
+        btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'bt-del-owner-row';
+        btnDel.textContent = 'Hapus';
+        btnDel.style.cssText =
           'margin-left:6px;padding:4px 8px;border-radius:6px;border:none;background:#7f1d1d;color:#fff;font-size:12px;cursor:pointer;';
 
-        btnHapus.addEventListener('click', (e) => {
+        btnDel.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          const noAntrean = (tr.cells[0]?.textContent || '').trim();
-          if (!cekPinOwner(`Hapus transaksi ${noAntrean}`)) return;
 
-          const alasan = window.prompt('Alasan hapus (misal: salah input 2x):') || 'Tanpa alasan';
+          const noAntrean = (tr.cells[0]?.textContent || '').trim();
+          if (!mintaPinOwner(`Hapus transaksi ${noAntrean}`)) return;
+
+          const alasan =
+            window.prompt('Alasan hapus (misal: salah input 2x):') || 'Tanpa alasan';
+
           try {
-            const logs = JSON.parse(localStorage.getItem(OWNER_LOG_KEY) || '[]');
+            const logs = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
             logs.unshift({ at: new Date().toISOString(), noAntrean, alasan });
-            localStorage.setItem(OWNER_LOG_KEY, JSON.stringify(logs.slice(0, 200)));
+            localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 200)));
           } catch (_) {}
 
           tr.remove();
-          alert(`Baris ${noAntrean} dihapus. Catatan: cek angka omzet di atas bila belum ikut berkurang.`);
+          alert(
+            `Baris ${noAntrean} dihapus dari tampilan. Cek total omzet di atas bila perlu disesuaikan.`
+          );
         });
 
-        tombolStruk.insertAdjacentElement('afterend', btnHapus);
+        btnStruk.insertAdjacentElement('afterend', btnDel);
       }
 
-      // Hanya tampil saat mode Owner aktif
-      btnHapus.style.display = ownerAktif ? 'inline-block' : 'none';
+      btnDel.style.display = ownerAktif ? 'inline-block' : 'none';
     });
   }
 
-  setInterval(pasangTombolHapusDiBaris, 700);
+  if (typeof window.renderReport === 'function') {
+    const origRenderReport = window.renderReport;
+    window.renderReport = function (...args) {
+      const res = origRenderReport.apply(this, args);
+      pasangHapusDiLaporan();
+      return res;
+    };
+  }
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const label = (btn.textContent || '').trim();
+      if (/ganti pin\s*\/\s*role/i.test(label) && !isOwnerNow()) {
+        if (!mintaPinOwner('Masuk ke mode Owner')) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }
+    },
+    true
+  );
+
+  pasangHapusDiLaporan();
 })();
-  
+
    const LEVELS = [
       { label: 'Level 0', price: 0 },
       { label: 'Lv 1', price: 0 },
