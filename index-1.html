@@ -875,12 +875,13 @@ function validateOrderSplit(orderTypesInCart = []) {
   }
   return { ok: true, message: '' };
 }
+/* =========================================================
+   SISTEM ANTREAN ANTI-STUCK + STRUK + 3 TOMBOL CETAK (1, 2, 3)
+   ========================================================= */
 
 const BUNA_QUEUE_KEY = (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.QUEUE_SEQ)
   ? `${STORAGE_KEYS.QUEUE_SEQ}_state_v1`
   : 'bt_pos_queue_seq_v2_state_v1';
-
-const queueState = loadQueueState();
 
 const PRINT_TARGETS = [
   { id: 1, label: 'Tombol 1 - Pelanggan', mode: 'customer' },
@@ -892,7 +893,7 @@ function loadQueueState() {
   try {
     const raw = JSON.parse(localStorage.getItem(BUNA_QUEUE_KEY) || '{}');
     return {
-      autoSeq: Number.isFinite(Number(raw.autoSeq)) ? Number(raw.autoSeq) : 1,
+      autoSeq: Number.isFinite(Number(raw.autoSeq)) && Number(raw.autoSeq) > 0 ? Number(raw.autoSeq) : 1,
       manualNumber: raw.manualNumber ? String(raw.manualNumber) : '',
       isManualOnce: Boolean(raw.isManualOnce),
       items: Array.isArray(raw.items) ? raw.items : []
@@ -902,8 +903,12 @@ function loadQueueState() {
   }
 }
 
+const queueState = loadQueueState();
+
 function saveQueueState() {
-  localStorage.setItem(BUNA_QUEUE_KEY, JSON.stringify(queueState));
+  try {
+    localStorage.setItem(BUNA_QUEUE_KEY, JSON.stringify(queueState));
+  } catch (_) {}
 }
 
 function parseQueueNumber(val) {
@@ -912,14 +917,23 @@ function parseQueueNumber(val) {
 }
 
 function formatQueueBadge(num) {
-  return '#' + String(num).padStart(3, '0');
+  const safeNum = Math.max(1, parseInt(num, 10) || 1);
+  return '#' + String(safeNum).padStart(3, '0');
 }
 
 function setManualQueueNumber(inputValue) {
   const parsed = parseQueueNumber(inputValue);
-  if (!parsed) return;
+  if (!parsed) return false;
   queueState.manualNumber = formatQueueBadge(parsed);
   queueState.isManualOnce = true;
+  saveQueueState();
+  renderQueueBadge();
+  return true;
+}
+
+function clearManualQueueNumber() {
+  queueState.manualNumber = '';
+  queueState.isManualOnce = false;
   saveQueueState();
   renderQueueBadge();
 }
@@ -944,22 +958,23 @@ function consumeNextQueueNumber() {
 function renderReceiptActionButtons(order) {
   const container = document.getElementById('receiptActions');
   if (!container) return;
+  window.__ACTIVE_RECEIPT_ORDER__ = order;
   container.innerHTML = PRINT_TARGETS.map((btn) => `
     <button
       type="button"
-      class="btn-print-target"
+      class="btn btn-sm btn-print-target"
       data-print-mode="${btn.mode}"
       onclick="printReceiptByMode('${btn.mode}')"
     >
       ${btn.label}
     </button>
   `).join('');
-  window.__ACTIVE_RECEIPT_ORDER__ = order;
 }
 
 function printReceiptByMode(mode) {
   const order = window.__ACTIVE_RECEIPT_ORDER__;
-  if (!order) return;
+  if (!order || mode === '0' || mode === 0) return;
+
   if (mode === 'customer' && typeof triggerCustomerPrint === 'function') {
     return triggerCustomerPrint(order);
   }
@@ -975,30 +990,38 @@ function printReceiptByMode(mode) {
     );
     return triggerKitchenPrint(order, kitchenItems);
   }
+
+  if (typeof window.print === 'function') {
+    window.print();
+  }
 }
 
 function openReceiptAndSaveQueue(order) {
   if (!order) return;
-  const orderNum = parseQueueNumber(order.queueNo || order.queueNumber);
-  if (orderNum) {
-    queueState.autoSeq = Math.max(queueState.autoSeq, orderNum + 1);
+  const parsedNum = parseQueueNumber(order.queueNo || order.queueNumber);
+  if (parsedNum) {
+    queueState.autoSeq = Math.max(queueState.autoSeq, parsedNum + 1);
   }
-  const orderId = order.id || `${order.queueNo || 'Q'}-${order.createdAt || Date.now()}`;
+
+  const orderId = String(order.id || `${order.queueNo || 'Q'}-${order.createdAt || Date.now()}`);
   const normalized = {
     ...order,
     id: orderId,
-    queueNo: order.queueNo || formatQueueBadge(queueState.autoSeq - 1),
+    queueNo: order.queueNo || formatQueueBadge(Math.max(1, queueState.autoSeq - 1)),
     queuedAt: order.queuedAt || new Date().toISOString()
   };
-  const idx = queueState.items.findIndex((it) => it.id === orderId);
+
+  const idx = queueState.items.findIndex((it) => String(it.id) === orderId);
   if (idx >= 0) {
     queueState.items[idx] = { ...queueState.items[idx], ...normalized };
   } else {
     queueState.items.unshift(normalized);
   }
+
   saveQueueState();
   renderQueueList();
   renderQueueBadge();
+
   if (typeof openReceiptModal === 'function') {
     openReceiptModal(normalized);
   }
@@ -1009,34 +1032,58 @@ function renderQueueBadge() {
   const badge = document.getElementById('nextQueueBadge')
     || document.getElementById('queueBadge')
     || document.querySelector('[data-queue-badge]');
-  const nextNum = queueState.isManualOnce && queueState.manualNumber
-    ? queueState.manualNumber
-    : formatQueueBadge(queueState.autoSeq);
-  if (badge) badge.textContent = nextNum;
+  const hint = document.getElementById('queueModeHint');
+
+  const isManual = Boolean(queueState.isManualOnce && queueState.manualNumber);
+  const nextLabel = isManual ? queueState.manualNumber : formatQueueBadge(queueState.autoSeq);
+
+  if (badge) badge.textContent = nextLabel;
+  if (hint) {
+    hint.textContent = isManual
+      ? `Nomor Antrean: Manual 1x (${nextLabel}) → balik auto`
+      : `Nomor Antrean: Otomatis (${nextLabel})`;
+  }
 }
 
 function renderQueueList() {
   const container = document.getElementById('queueList');
   if (!container) return;
-  container.innerHTML = queueState.items
-    .map((item) => `
-      <tr class="order-row" data-order-id="${item.id}" style="cursor:pointer;">
-        <td>${item.queueNo}</td>
-        <td>${item.customerName || '-'}</td>
-        <td>${item.status || 'QUEUE'}</td>
-      </tr>
-    `)
-    .join('');
+
+  container.innerHTML = queueState.items.map((item) => `
+    <tr class="order-row" data-order-id="${item.id}" style="cursor:pointer;">
+      <td>${item.queueNo || '-'}</td>
+      <td>${item.customerName || '-'}</td>
+      <td>${item.status || 'QUEUE'}</td>
+    </tr>
+  `).join('');
+
   container.querySelectorAll('.order-row').forEach((row) => {
     row.addEventListener('click', () => {
       const id = row.getAttribute('data-order-id');
-      const found = queueState.items.find((it) => it.id === id);
+      const found = queueState.items.find((it) => String(it.id) === String(id));
       if (found) openReceiptAndSaveQueue(found);
     });
   });
 }
 
-    const LEVELS = [
+window.addEventListener('storage', (e) => {
+  if (e.key === BUNA_QUEUE_KEY) {
+    const fresh = loadQueueState();
+    queueState.autoSeq = fresh.autoSeq;
+    queueState.manualNumber = fresh.manualNumber;
+    queueState.isManualOnce = fresh.isManualOnce;
+    queueState.items = fresh.items;
+    renderQueueBadge();
+    renderQueueList();
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderQueueBadge();
+  renderQueueList();
+});
+
+   const LEVELS = [
       { label: 'Level 0', price: 0 },
       { label: 'Lv 1', price: 0 },
       { label: 'Lv 2', price: 0 },
