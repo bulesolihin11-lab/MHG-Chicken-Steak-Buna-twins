@@ -1164,6 +1164,105 @@ function guardedOwnerAction(reason, fn) {
   if (!verifyOwnerAccess(reason)) return;
   if (typeof fn === 'function') return fn();
 }
+/* =========================================================
+   AUTO-GUARD UI PENGATURAN & TOMBOL SENSITIF (OWNER ONLY)
+   ========================================================= */
+
+const OWNER_SESSION_KEY = 'bt_pos_owner_unlocked_v1';
+
+function isOwnerUnlocked() {
+  try {
+    return sessionStorage.getItem(OWNER_SESSION_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function setOwnerUnlocked(flag) {
+  try {
+    if (flag) sessionStorage.setItem(OWNER_SESSION_KEY, '1');
+    else sessionStorage.removeItem(OWNER_SESSION_KEY);
+  } catch (_) {}
+}
+
+function lockToKasirRole() {
+  setOwnerUnlocked(false);
+  document.querySelectorAll('button, a, [role="button"]').forEach((el) => {
+    const txt = (el.textContent || '').trim();
+    if (/^Role:\s*Owner$/i.test(txt)) {
+      el.textContent = 'Role: Kasir';
+    }
+  });
+}
+
+function enforceOwnerLockOnUI() {
+  if (isOwnerUnlocked()) return;
+
+  // Samakan badge header agar tidak tampil "Role: Owner" sebelum lolos PIN
+  lockToKasirRole();
+
+  // Cegah klik langsung pada tombol sensitif di Pengaturan & daftar menu
+  const sensitiveMatchers = [
+    /ganti pin\s*\/\s*role/i,
+    /simpan pengaturan/i,
+    /reset menu bawaan/i,
+    /reset data lokal/i,
+    /^hapus$/i
+  ];
+
+  document.querySelectorAll('button').forEach((btn) => {
+    if (btn.dataset.ownerGuarded === '1') return;
+    const label = (btn.textContent || '').trim();
+    const matched = sensitiveMatchers.some((rx) => rx.test(label));
+    if (!matched) return;
+
+    btn.dataset.ownerGuarded = '1';
+    btn.addEventListener('click', (ev) => {
+      if (isOwnerUnlocked()) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+
+      const ok = verifyOwnerAccess(`Akses Owner: ${label}`);
+      if (!ok) return;
+
+      setOwnerUnlocked(true);
+      document.querySelectorAll('button, a, [role="button"]').forEach((el) => {
+        if (/^Role:\s*Kasir$/i.test((el.textContent || '').trim())) {
+          el.textContent = 'Role: Owner';
+        }
+      });
+      btn.click();
+    }, true);
+  });
+}
+
+function lockOwnerTabOnClick() {
+  document.querySelectorAll('button').forEach((btn) => {
+    if (btn.dataset.ownerTabGuarded === '1') return;
+    if ((btn.textContent || '').trim() !== 'Pengaturan') return;
+    btn.dataset.ownerTabGuarded = '1';
+    btn.addEventListener('click', (ev) => {
+      if (isOwnerUnlocked()) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (!verifyOwnerAccess('Buka Pengaturan Owner')) return;
+      setOwnerUnlocked(true);
+      btn.click();
+    }, true);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  lockToKasirRole();
+  lockOwnerTabOnClick();
+  enforceOwnerLockOnUI();
+
+  const observer = new MutationObserver(() => {
+    enforceOwnerLockOnUI();
+    lockOwnerTabOnClick();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+});
 
    const LEVELS = [
       { label: 'Level 0', price: 0 },
