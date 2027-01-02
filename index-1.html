@@ -1253,6 +1253,167 @@ window.addEventListener('load', () => {
     injectProtectedDeleteButtons();
   }, 800);
 });
+/* =========================================================
+   PANEL KUNCI OWNER + GANTI SANDI + TOMBOL HAPUS AMAN (V2)
+   ========================================================= */
+(function () {
+  const PIN_KEY = 'bt_pos_owner_pin_v1';
+  const LOG_KEY = 'bt_pos_owner_audit_v1';
+  const UNLOCK_KEY = 'bt_pos_owner_unlocked_v1';
+  const DEFAULT_PIN = '1234';
+
+  function getPin() {
+    try { return localStorage.getItem(PIN_KEY) || DEFAULT_PIN; } catch (_) { return DEFAULT_PIN; }
+  }
+  function savePin(pin) {
+    try { localStorage.setItem(PIN_KEY, String(pin)); } catch (_) {}
+  }
+  function isUnlocked() {
+    try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (_) { return false; }
+  }
+  function setUnlocked(v) {
+    try {
+      if (v) sessionStorage.setItem(UNLOCK_KEY, '1');
+      else sessionStorage.removeItem(UNLOCK_KEY);
+    } catch (_) {}
+  }
+  function addLog(action, info) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      arr.unshift({ time: new Date().toISOString(), action, info });
+      localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(0, 200)));
+    } catch (_) {}
+  }
+
+  function askOwnerPin(label) {
+    const input = window.prompt(`${label}\nMasukkan sandi / PIN Owner:`);
+    if (input === null) return false;
+    if (String(input).trim() === String(getPin())) {
+      setUnlocked(true);
+      addLog('UNLOCK_OK', label);
+      return true;
+    }
+    alert('Sandi Owner salah.');
+    addLog('UNLOCK_FAIL', label);
+    return false;
+  }
+
+  function changeOwnerPinFlow() {
+    if (!askOwnerPin('Verifikasi sebelum ganti sandi Owner')) return;
+    const baru = window.prompt('Masukkan sandi / PIN Owner baru (min. 4 karakter):');
+    if (!baru || baru.trim().length < 4) {
+      alert('Dibatalkan atau sandi kurang dari 4 karakter.');
+      return;
+    }
+    savePin(baru.trim());
+    addLog('PIN_CHANGED', 'Owner updated PIN');
+    alert('Sandi Owner berhasil disimpan di HP ini.');
+  }
+
+  function mountOwnerBox() {
+    if (document.getElementById('btOwnerSecurityBox')) return;
+
+    const host =
+      Array.from(document.querySelectorAll('h2, h3, div, section')).find((el) =>
+        /Pengaturan Outlet\s*&\s*PIN/i.test(el.textContent || '')
+      ) || document.body;
+
+    const box = document.createElement('div');
+    box.id = 'btOwnerSecurityBox';
+    box.style.cssText =
+      'margin:12px 0;padding:12px;border:1px solid #7f1d1d;border-radius:10px;background:#fff7f7;color:#111;';
+
+    box.innerHTML = `
+      <div style="font-weight:700;margin-bottom:6px;">Keamanan Owner / Manager (Lokal HP)</div>
+      <div id="btOwnerStatusText" style="font-size:12px;margin-bottom:8px;">Status: Terkunci (Mode Kasir)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" id="btBtnUnlockOwner" style="padding:6px 10px;border-radius:6px;border:none;background:#7f1d1d;color:#fff;">Buka Kunci Owner</button>
+        <button type="button" id="btBtnLockOwner" style="padding:6px 10px;border-radius:6px;border:1px solid #7f1d1d;background:#fff;color:#7f1d1d;">Kunci Lagi</button>
+        <button type="button" id="btBtnChangePin" style="padding:6px 10px;border-radius:6px;border:1px solid #333;background:#fff;color:#111;">Ganti Sandi Owner</button>
+      </div>
+    `;
+
+    host.parentNode ? host.parentNode.insertBefore(box, host) : host.appendChild(box);
+
+    const refreshStatus = () => {
+      const st = document.getElementById('btOwnerStatusText');
+      if (st) {
+        st.textContent = isUnlocked()
+          ? 'Status: Terbuka (Mode Owner)'
+          : 'Status: Terkunci (Mode Kasir)';
+      }
+      document.querySelectorAll('button, a, span').forEach((el) => {
+        if (el.children.length) return;
+        const t = (el.textContent || '').trim();
+        if (/^Role:\s*(Owner|Kasir)$/i.test(t)) {
+          el.textContent = isUnlocked() ? 'Role: Owner' : 'Role: Kasir';
+        }
+      });
+    };
+
+    document.getElementById('btBtnUnlockOwner').onclick = () => {
+      askOwnerPin('Buka akses Owner');
+      refreshStatus();
+    };
+    document.getElementById('btBtnLockOwner').onclick = () => {
+      setUnlocked(false);
+      addLog('LOCKED', 'Manual lock');
+      refreshStatus();
+    };
+    document.getElementById('btBtnChangePin').onclick = () => {
+      changeOwnerPinFlow();
+      refreshStatus();
+    };
+
+    refreshStatus();
+  }
+
+  function attachDeleteButtonsEverywhere() {
+    // Pasang tombol Hapus (PIN Owner) di baris tabel yang punya tombol Struk
+    document.querySelectorAll('table tbody tr').forEach((tr) => {
+      if (tr.dataset.btDelAttached === '1') return;
+      const hasStrukBtn = Array.from(tr.querySelectorAll('button')).some((b) =>
+        /struk/i.test((b.textContent || '').trim())
+      );
+      if (!hasStrukBtn) return;
+
+      const cell = tr.lastElementChild;
+      if (!cell) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Hapus (PIN)';
+      btn.style.cssText =
+        'margin-top:4px;padding:4px 8px;border-radius:6px;border:none;background:#7f1d1d;color:#fff;font-size:11px;';
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const noAntrean = (tr.cells[0]?.textContent || '').trim();
+        if (!askOwnerPin(`Hapus transaksi salah ${noAntrean}`)) return;
+        const reason = window.prompt('Alasan hapus (misal: salah input 2x):') || 'Tanpa alasan';
+        addLog('DELETE_TX', { noAntrean, reason });
+        tr.remove();
+        alert(`Baris ${noAntrean} dihapus dengan log Owner. (Catatan: cek total omzet di atas jika belum ikut berkurang.)`);
+      });
+
+      cell.appendChild(btn);
+      tr.dataset.btDelAttached = '1';
+    });
+  }
+
+  function runAll() {
+    mountOwnerBox();
+    attachDeleteButtonsEverywhere();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runAll);
+  } else {
+    runAll();
+  }
+  setInterval(runAll, 1000);
+})();
 
    const LEVELS = [
       { label: 'Level 0', price: 0 },
